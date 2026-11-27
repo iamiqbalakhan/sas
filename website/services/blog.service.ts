@@ -73,6 +73,8 @@ export interface Blog {
         description?: string;
         canonical?: string;
         robots?: unknown;
+        ogImage?: string | null;
+        noindex?: boolean;
     };
 }
 

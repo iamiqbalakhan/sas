@@ -45,6 +45,7 @@ export interface PackagePricing {
 }
 
 export interface Package {
+    seo?: import("@/lib/cms").Seo;
     id: string;
     slug: string;
     navLabel: string;

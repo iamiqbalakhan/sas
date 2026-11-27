@@ -57,7 +57,7 @@ class SeoAndCmsTest extends TestCase
     public function test_404s_are_logged_counted_and_fixed_by_a_redirect(): void
     {
         $this->postJson(self::API.'/not-found', ['path' => '/old-offer/', 'referrer' => 'https://google.com'])->assertOk();
-        $this->postJson(self::API.'/not-found', ['path' => '/old-offer?utm=x'])->assertOk();
+        $this->call('POST', self::API.'/not-found', [], [], [], ['CONTENT_TYPE' => 'text/plain'], json_encode(['path' => '/old-offer?utm=x']))->assertOk();
         $this->postJson(self::API.'/not-found', ['path' => '/wp-login.php'])->assertJsonPath('data.logged', false);
 
         $log = NotFoundLog::where('path', '/old-offer')->first();

@@ -45,10 +45,13 @@ const companyLinks = [
   { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
   { label: "Blogs", href: "/blogs" },
-  // { label: "Privacy Policy", href: "/privacy-policy" },
+  { label: "Knowledge Base & FAQs", href: "/knowledge-base" },
 ];
 
-export default function Footer() {
+export default function Footer({ pages = [] }: { pages?: { title: string; href: string }[] }) {
+  // CMS pages ticked "Link in website footer" (privacy policy, terms...) join the company links.
+  const links = [...companyLinks, ...pages.map((p) => ({ label: p.title, href: p.href }))];
+
   return (
     <footer className="relative overflow-hidden bg-[var(--ba-navy-deep)] text-[var(--text-white)]">
       {/* Decorative background */}
@@ -89,7 +92,7 @@ export default function Footer() {
           </h4>
 
           <ul className="mt-5 space-y-3">
-            {companyLinks.map((link) => (
+            {links.map((link) => (
               <li key={link.label}>
                 <Link
                   href={link.href}

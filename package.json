@@ -1,0 +1,12 @@
+{
+  "name": "sas-homecare",
+  "private": true,
+  "description": "SAS Homecare: Next.js website (website/) + Laravel CMS/API (backend/). This root file lets Node.js hosting build and run the website from the repository root.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "install:website": "npm --prefix website ci",
+    "build": "npm --prefix website ci && npm --prefix website run build",
+    "start": "npm --prefix website run start -- -p ${PORT:-3000}",
+    "dev": "npm --prefix website run dev"
+  }
+}

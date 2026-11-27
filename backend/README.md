@@ -16,7 +16,10 @@ Stack: PHP 8.3+, Laravel 13, Filament 5, MySQL.
 | **Bookings**: appointments, lab test bookings, messages. Unread counts in the menu. Opening a request marks it read. WhatsApp and Google Maps buttons. | Admin, Super admin |
 | **Website**: homepage, services, health packages, blog posts, FAQs, testimonials, doctors, media library | Everyone |
 | **Lab tests**: 1,475-test catalogue and its categories | Everyone |
-| **Settings → Staff users** | Super admin only |
+| **Knowledge base**: questions and answers by category (articles flagged "homepage FAQ" feed the homepage) | Everyone |
+| **SEO**: redirects (301/302/410) and the 404 monitor with one-click "Fix with redirect" | Everyone |
+| **Settings**: SEO & business details, AI search (llms.txt + AI crawlers) | Admin, Super admin |
+| **Settings → TeleCRM**, **Settings → Staff users** | Super admin only |
 
 Roles: **Editor** (content only, never sees patient data), **Admin** (adds bookings and messages), **Super admin** (adds staff management).
 
@@ -46,7 +49,7 @@ php artisan make:filament-user
 php artisan serve         # admin at http://localhost:8000/admin
 ```
 
-Tests: `php artisan test` (43 tests: API contract, admin pages and forms, roles, import).
+Tests: `php artisan test` (63 tests: API contract, admin pages and forms, roles, import, SEO, redirects, knowledge base, TeleCRM).
 
 ## Deploy on Hostinger
 
@@ -116,7 +119,12 @@ Errors: `{ "success": false, "message": "...", "errors": [] }`
 | GET | `/tests`, `/tests/{id}` | `page`, `limit`, `search`, `category`, `sortBy`, `sortOrder` |
 | GET | `/test-categories` | |
 | GET | `/blogs`, `/blogs/{slug}` | `page`, `limit`, `search`, `category` |
-| GET | `/faqs` | |
+| GET | `/faqs` | knowledge-base articles flagged "show on homepage" |
+| GET | `/pages`, `/pages/{slug}` | CMS pages |
+| GET | `/knowledge-base`, `/knowledge-base/{category}`, `/knowledge-base/{category}/{slug}` | `search` on the index |
+| GET | `/site`, `/redirects`, `/sitemap` | SEO settings, redirect map, all public URLs |
+| GET | `/llms.txt`, `/llms-full.txt` | generated for AI assistants |
+| POST | `/not-found`, `/redirect-hit` | beacons from the website |
 | POST | `/contact` | name, email, phone, service, message |
 | POST | `/appointments` | appointment, name, phone, email, appointmentDate, appointmentTime, package?, addOnTests?, location? |
 | POST | `/test-bookings` | name, phone, email?, appointmentDate?, appointmentTime?, tests[{id}], location? |

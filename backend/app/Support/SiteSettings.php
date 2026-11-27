@@ -52,7 +52,12 @@ class SiteSettings
                 'priceRange' => 'AED',
                 'openingHours' => 'Mo-Su 00:00-23:59',
                 'areaServed' => ['Dubai', 'Sharjah', 'Ajman'],
-                'sameAs' => [],
+                'sameAs' => [
+                    'https://www.instagram.com/silaalshifahomecare',
+                    'https://www.facebook.com/share/1GeU7UAz5N/',
+                    'https://www.linkedin.com/company/sila-al-shifa-home-healthcare-center/',
+                    'https://youtube.com/@silaalshifahomehealthcarecente',
+                ],
                 'googleMapsUrl' => '',
                 'rating' => ['value' => '', 'count' => ''],
             ],

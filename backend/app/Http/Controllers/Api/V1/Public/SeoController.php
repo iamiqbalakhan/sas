@@ -63,6 +63,10 @@ class SeoController extends Controller
     /** Called by the website's 404 page. */
     public function notFound(Request $request): JsonResponse
     {
+        // The website sends this with navigator.sendBeacon (JSON as text/plain, so no CORS preflight).
+        if (! $request->isJson() && ($raw = json_decode($request->getContent(), true)) && is_array($raw)) {
+            $request->merge($raw);
+        }
         $data = $request->validate([
             'path' => 'required|string|max:500',
             'referrer' => 'nullable|string|max:1000',

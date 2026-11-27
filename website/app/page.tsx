@@ -6,10 +6,18 @@ import Partners from "@/components/Partners";
 import SecurePayment from "@/components/SecurePayment";
 import FAQs from "@/components/Fqs";
 import AreasWeCover from "@/components/AreasWeCover";
+import JsonLd, { faqSchema } from "@/components/seo/JsonLd";
+import { cmsGet } from "@/lib/cms";
 
-export default function Home() {
+export const revalidate = 300;
+
+export default async function Home() {
+  // Homepage FAQ as structured data (rich results in Google, cited by AI answers).
+  const faqs = (await cmsGet<{ question: string; answer: string }[]>("/faqs")) ?? [];
+
   return (
     <>
+      {faqs.length > 0 && <JsonLd data={faqSchema(faqs)} />}
       <Hero />
       <Services />
       <AreasWeCover />

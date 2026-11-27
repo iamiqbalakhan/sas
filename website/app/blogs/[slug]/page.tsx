@@ -3,6 +3,28 @@ import { notFound } from "next/navigation";
 
 import BlogCard from "@/components/blogs/BlogCard";
 import blogService from "@/services/blog.service";
+import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
+import { absoluteUrl, getSite, stripHtml } from "@/lib/cms";
+import { buildMetadata } from "@/lib/seo";
+
+export const revalidate = 600;
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const post = await blogService.getBlogBySlug(slug).catch(() => null);
+  if (!post) return { title: "Blog" };
+
+  return buildMetadata({
+    path: `/blogs/${post.slug}`,
+    title: post.title,
+    description: post.excerpt || stripHtml(post.content, 160),
+    image: post.featuredImage,
+    seo: post.seo ? { ...post.seo, title: post.seo.title, canonical: post.seo.canonical } : null,
+    type: "article",
+    publishedTime: post.publishedAt,
+    modifiedTime: post.modifiedAt,
+  });
+}
 
 export default async function BlogDetailPage({
   params,
@@ -36,8 +58,23 @@ export default async function BlogDetailPage({
       })
     : "";
 
+  const site = await getSite();
+  const articleLd = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt || stripHtml(post.content, 160),
+    image: post.featuredImage || undefined,
+    datePublished: post.publishedAt || undefined,
+    dateModified: post.modifiedAt || post.publishedAt || undefined,
+    mainEntityOfPage: absoluteUrl(`/blogs/${post.slug}`),
+    author: post.author?.name ? { "@type": "Person", name: post.author.name } : { "@id": `${site.seo.siteUrl}/#organization` },
+    publisher: { "@id": `${site.seo.siteUrl}/#organization` },
+  };
+
   return (
     <main className="bg-white">
+      <JsonLd data={[articleLd, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Blogs", path: "/blogs" }, { name: post.title, path: `/blogs/${post.slug}` }])]} />
       <article className="mx-auto max-w-5xl px-6 py-14 lg:px-10 lg:py-20">
         <div className="mx-auto max-w-4xl">
           <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
