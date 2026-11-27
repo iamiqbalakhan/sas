@@ -29,7 +29,7 @@ Leads   ──► backend ──► TeleCRM + email
   - Structured data (JSON-LD): MedicalBusiness, WebSite, Service, Product, BlogPosting, FAQPage, MedicalWebPage, BreadcrumbList.
 - **AI search (GEO)**: `/llms.txt` and `/llms-full.txt` are rebuilt from your live content. Each AI crawler (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…) can be allowed or blocked from the admin.
 
-Details: [`backend/README.md`](backend/README.md).
+Details: [`backend/README.md`](backend/README.md). **Step-by-step deployment checklist: [`DEPLOY.md`](DEPLOY.md).**
 
 ## Deploy on Hostinger (Business or Cloud plan)
 
