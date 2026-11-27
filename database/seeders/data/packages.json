@@ -1,0 +1,571 @@
+[
+ {
+  "id": "full-body-check-up",
+  "slug": "full-body-check-up",
+  "navLabel": "Full Body Check-Up",
+  "title": "Full Body Check-Up",
+  "tagline": "A practical health screening covering blood count, diabetes, cholesterol, liver and kidney health.",
+  "heroImage": "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1600&q=85",
+  "iconKey": "Stethoscope",
+  "category": "general-health",
+  "description": "A comprehensive routine health screening designed to give you a clear overview of essential health markers. Sample collection is completed at home by a licensed nurse, with the visit, blood draw and laboratory processing included.",
+  "biomarkers": {
+   "totalCount": 21,
+   "categories": [
+    {
+     "title": "Complete Blood Count",
+     "items": [
+      "Complete Blood Count (CBC) with differential",
+      "ESR"
+     ]
+    },
+    {
+     "title": "Diabetes Screen",
+     "items": [
+      "Fasting Blood Glucose",
+      "HbA1c"
+     ]
+    },
+    {
+     "title": "Lipid Profile",
+     "items": [
+      "Total Cholesterol",
+      "HDL & LDL Cholesterol",
+      "Triglycerides"
+     ]
+    },
+    {
+     "title": "Liver Profile",
+     "items": [
+      "SGOT (AST) & SGPT (ALT)",
+      "Alkaline Phosphatase",
+      "Bilirubin (total & direct)",
+      "Total Protein & Albumin"
+     ]
+    },
+    {
+     "title": "Kidney Profile",
+     "items": [
+      "Urea & Creatinine"
+     ]
+    }
+   ]
+  },
+  "preparation": {
+   "title": "Test Preparation",
+   "points": [
+    "10–12 hours fasting is recommended before the blood collection.",
+    "Water is allowed during the fasting period.",
+    "Avoid heavy meals and alcohol before testing.",
+    "Avoid strenuous exercise for 12–24 hours before the test.",
+    "Inform the medical team about regular medications and supplements."
+   ]
+  },
+  "homeCollection": {
+   "title": "Home Collection",
+   "description": "A licensed nurse visits your preferred location in Dubai for sample collection. The package includes the home visit, professional blood draw and laboratory processing.",
+   "locations": [
+    "Home",
+    "Office",
+    "Hotel"
+   ]
+  },
+  "reports": {
+   "title": "Reports",
+   "description": "Your laboratory results are reviewed and delivered digitally once processing is complete.",
+   "standardTurnaround": "24–48 hours",
+   "specializedTurnaround": "2–4 working days"
+  },
+  "pricing": {
+   "amount": 0,
+   "currency": "AED",
+   "displayPrice": "Price on request",
+   "billingUnit": "one-time",
+   "monthlyStartingPrice": null,
+   "installment": {
+    "enabled": false,
+    "count": null,
+    "amount": null,
+    "provider": ""
+   }
+  },
+  "metaDescription": "Full Body Check-Up in Dubai with convenient home sample collection covering CBC, diabetes, cholesterol, liver and kidney health.",
+  "status": "active",
+  "featured": true,
+  "displayOrder": 1
+ },
+ {
+  "id": "diamond-advanced-test",
+  "slug": "diamond-advanced-test",
+  "navLabel": "Diamond Advanced Test",
+  "title": "Diamond Advanced Test",
+  "tagline": "An advanced health profile combining routine screening with hormones, inflammation, metabolism and organ health markers.",
+  "heroImage": "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1600&q=85",
+  "iconKey": "Gem",
+  "category": "executive-health",
+  "description": "A more extensive health assessment for individuals who want deeper insight into metabolic health, hormone balance, cardiovascular risk and organ function. Sample collection is performed at home by a licensed nurse.",
+  "biomarkers": {
+   "totalCount": 27,
+   "categories": [
+    {
+     "title": "Core Health Screening",
+     "items": [
+      "Everything in the Full Body Check-Up"
+     ]
+    },
+    {
+     "title": "Thyroid & Hormones",
+     "items": [
+      "Free T3 & Free T4",
+      "Anti-TPO antibodies",
+      "Cortisol (AM)",
+      "Total Testosterone",
+      "DHEA-S"
+     ]
+    },
+    {
+     "title": "Metabolic Health",
+     "items": [
+      "Insulin (fasting)",
+      "Magnesium & Phosphorus"
+     ]
+    },
+    {
+     "title": "Inflammation & Cardiovascular Risk",
+     "items": [
+      "hs-CRP",
+      "Homocysteine"
+     ]
+    },
+    {
+     "title": "Digestive & Organ Health",
+     "items": [
+      "Amylase & Lipase",
+      "GGT"
+     ]
+    }
+   ]
+  },
+  "preparation": {
+   "title": "Test Preparation",
+   "points": [
+    "10–12 hours fasting is required unless advised otherwise.",
+    "Water is allowed during fasting.",
+    "Avoid heavy exercise for 12–24 hours before collection.",
+    "Avoid alcohol before testing.",
+    "Inform the medical team about medications, supplements and hormone treatments."
+   ]
+  },
+  "homeCollection": {
+   "title": "Home Collection",
+   "description": "Our licensed nursing team collects your samples at home, office or hotel in Dubai. Professional sample handling and laboratory processing are included.",
+   "locations": [
+    "Home",
+    "Office",
+    "Hotel"
+   ]
+  },
+  "reports": {
+   "title": "Reports",
+   "description": "Due to the broader range of advanced biomarkers, some results may require additional laboratory processing.",
+   "standardTurnaround": "3–5 days",
+   "specializedTurnaround": "Up to 5 working days"
+  },
+  "pricing": {
+   "amount": 0,
+   "currency": "AED",
+   "displayPrice": "Price on request",
+   "billingUnit": "one-time",
+   "monthlyStartingPrice": null,
+   "installment": {
+    "enabled": false,
+    "count": null,
+    "amount": null,
+    "provider": ""
+   }
+  },
+  "metaDescription": "Diamond Advanced Test in Dubai with home collection covering advanced hormones, metabolism, inflammation and organ health biomarkers.",
+  "status": "active",
+  "featured": true,
+  "displayOrder": 2
+ },
+ {
+  "id": "male-hormone-panel",
+  "slug": "male-hormone-panel",
+  "navLabel": "Male Hormone Panel",
+  "title": "Male Hormone Panel",
+  "tagline": "A focused hormone assessment designed to evaluate testosterone, reproductive hormones, thyroid function and prostate health.",
+  "heroImage": "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?auto=format&fit=crop&w=1600&q=85",
+  "iconKey": "Activity",
+  "category": "men-health",
+  "description": "A specialized male hormone profile covering testosterone, reproductive hormones, adrenal hormones, thyroid function and PSA. Suitable for men looking for a more focused view of hormonal and reproductive health.",
+  "biomarkers": {
+   "totalCount": 11,
+   "categories": [
+    {
+     "title": "Androgen Profile",
+     "items": [
+      "Total Testosterone",
+      "Free Testosterone",
+      "SHBG"
+     ]
+    },
+    {
+     "title": "Reproductive Hormones",
+     "items": [
+      "FSH",
+      "LH",
+      "Prolactin",
+      "Estradiol (E2)"
+     ]
+    },
+    {
+     "title": "Adrenal & Thyroid",
+     "items": [
+      "DHEA-S",
+      "Cortisol (AM)",
+      "TSH"
+     ]
+    },
+    {
+     "title": "Prostate Health",
+     "items": [
+      "PSA (Total)"
+     ]
+    }
+   ]
+  },
+  "preparation": {
+   "title": "Test Preparation",
+   "points": [
+    "Follow the fasting instructions provided during booking.",
+    "Morning collection may be recommended for selected hormone tests.",
+    "Avoid strenuous exercise before collection.",
+    "Inform the medical team about testosterone, hormone therapy or supplements.",
+    "Bring details of any regular medication when requested."
+   ]
+  },
+  "homeCollection": {
+   "title": "Home Collection",
+   "description": "Maintain your privacy with professional sample collection at your preferred location in Dubai.",
+   "locations": [
+    "Home",
+    "Private Residence",
+    "Office",
+    "Hotel"
+   ]
+  },
+  "reports": {
+   "title": "Reports",
+   "description": "Hormonal biomarkers may require additional laboratory processing before the complete report is released.",
+   "standardTurnaround": "3–5 days",
+   "specializedTurnaround": "2–5 working days"
+  },
+  "pricing": {
+   "amount": 0,
+   "currency": "AED",
+   "displayPrice": "Price on request",
+   "billingUnit": "one-time",
+   "monthlyStartingPrice": null,
+   "installment": {
+    "enabled": false,
+    "count": null,
+    "amount": null,
+    "provider": ""
+   }
+  },
+  "metaDescription": "Male Hormone Panel in Dubai with private home sample collection covering testosterone, FSH, LH, prolactin, SHBG, PSA and thyroid markers.",
+  "status": "active",
+  "featured": true,
+  "displayOrder": 3
+ },
+ {
+  "id": "female-hormone-panel",
+  "slug": "female-hormone-panel",
+  "navLabel": "Female Hormone Panel",
+  "title": "Female Hormone Panel",
+  "tagline": "A focused female hormone profile covering reproductive hormones, ovarian reserve, thyroid and androgen markers.",
+  "heroImage": "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?auto=format&fit=crop&w=1600&q=85",
+  "iconKey": "HeartPulse",
+  "category": "women-health",
+  "description": "A comprehensive female hormone assessment covering reproductive hormones, ovarian reserve, thyroid function and androgen markers. Designed for women seeking a clearer understanding of hormonal health.",
+  "biomarkers": {
+   "totalCount": 12,
+   "categories": [
+    {
+     "title": "Reproductive Hormones",
+     "items": [
+      "FSH",
+      "LH",
+      "Estradiol (E2)",
+      "Progesterone",
+      "Prolactin"
+     ]
+    },
+    {
+     "title": "Androgen Profile",
+     "items": [
+      "Total Testosterone",
+      "Free Testosterone",
+      "SHBG",
+      "DHEA-S"
+     ]
+    },
+    {
+     "title": "Ovarian Reserve",
+     "items": [
+      "AMH (ovarian reserve)"
+     ]
+    },
+    {
+     "title": "Thyroid",
+     "items": [
+      "TSH",
+      "Free T4"
+     ]
+    }
+   ]
+  },
+  "preparation": {
+   "title": "Test Preparation",
+   "points": [
+    "Follow the fasting instructions provided during booking.",
+    "Some hormone tests may need to be collected on a specific cycle day.",
+    "Share your menstrual cycle information when relevant.",
+    "Inform the medical team about hormonal medications or contraceptives.",
+    "Inform the team about supplements and regular medications."
+   ]
+  },
+  "homeCollection": {
+   "title": "Home Collection",
+   "description": "Professional and discreet sample collection is available at your preferred location in Dubai.",
+   "locations": [
+    "Home",
+    "Private Residence",
+    "Office",
+    "Hotel"
+   ]
+  },
+  "reports": {
+   "title": "Reports",
+   "description": "Selected hormone and ovarian reserve markers may require additional processing time.",
+   "standardTurnaround": "3–5 days",
+   "specializedTurnaround": "2–5 working days"
+  },
+  "pricing": {
+   "amount": 0,
+   "currency": "AED",
+   "displayPrice": "Price on request",
+   "billingUnit": "one-time",
+   "monthlyStartingPrice": null,
+   "installment": {
+    "enabled": false,
+    "count": null,
+    "amount": null,
+    "provider": ""
+   }
+  },
+  "metaDescription": "Female Hormone Panel in Dubai with discreet home sample collection covering FSH, LH, estradiol, progesterone, AMH, thyroid and androgen markers.",
+  "status": "active",
+  "featured": true,
+  "displayOrder": 4
+ },
+ {
+  "id": "std-test",
+  "slug": "std-test",
+  "navLabel": "STD Test",
+  "title": "STD Test",
+  "tagline": "A confidential screening profile covering common sexually transmitted infections with discreet home collection.",
+  "heroImage": "https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1600&q=85",
+  "iconKey": "ShieldCheck",
+  "category": "other",
+  "description": "A confidential sexual health screening covering common bacterial, viral and parasitic infections. Home collection provides a discreet and convenient testing experience.",
+  "biomarkers": {
+   "totalCount": 10,
+   "categories": [
+    {
+     "title": "HIV",
+     "items": [
+      "HIV 1 & 2 (Ag/Ab combo)"
+     ]
+    },
+    {
+     "title": "Hepatitis",
+     "items": [
+      "Hepatitis B (HBsAg)",
+      "Hepatitis C (Anti-HCV)"
+     ]
+    },
+    {
+     "title": "Syphilis",
+     "items": [
+      "Syphilis (VDRL / RPR)",
+      "Syphilis confirmation (TPHA)"
+     ]
+    },
+    {
+     "title": "Bacterial & Parasitic Infections",
+     "items": [
+      "Chlamydia trachomatis",
+      "Neisseria gonorrhoeae",
+      "Trichomonas vaginalis",
+      "Mycoplasma / Ureaplasma"
+     ]
+    },
+    {
+     "title": "Herpes",
+     "items": [
+      "Herpes Simplex I & II (IgG)"
+     ]
+    }
+   ]
+  },
+  "preparation": {
+   "title": "Test Preparation",
+   "points": [
+    "Follow the specific collection instructions provided during booking.",
+    "Tell the medical team about recent antibiotics or relevant medications.",
+    "Provide accurate information about recent testing when requested.",
+    "No special fasting may be required for every component; follow the instructions provided for your collection."
+   ]
+  },
+  "homeCollection": {
+   "title": "Private Home Collection",
+   "description": "Our professional nursing team provides discreet sample collection at your preferred location in Dubai.",
+   "locations": [
+    "Home",
+    "Private Residence",
+    "Office",
+    "Hotel"
+   ]
+  },
+  "reports": {
+   "title": "Reports",
+   "description": "Most standard screening results are available quickly, while confirmatory or specialized testing may require additional processing.",
+   "standardTurnaround": "24–48 hours",
+   "specializedTurnaround": "2–5 working days"
+  },
+  "pricing": {
+   "amount": 0,
+   "currency": "AED",
+   "displayPrice": "Price on request",
+   "billingUnit": "one-time",
+   "monthlyStartingPrice": null,
+   "installment": {
+    "enabled": false,
+    "count": null,
+    "amount": null,
+    "provider": ""
+   }
+  },
+  "metaDescription": "Confidential STD Test in Dubai with discreet home collection covering HIV, hepatitis, syphilis, chlamydia, gonorrhoea, herpes and other infections.",
+  "status": "active",
+  "featured": false,
+  "displayOrder": 5
+ },
+ {
+  "id": "women-wellness-package",
+  "slug": "women-wellness-package",
+  "navLabel": "Women Wellness Package",
+  "title": "Women Wellness Package",
+  "tagline": "A balanced wellness screening covering blood health, metabolism, vitamins, organ function and key female hormones.",
+  "heroImage": "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1600&q=85",
+  "iconKey": "HeartPulse",
+  "category": "women-health",
+  "description": "A practical wellness package designed around important health markers for women, including blood health, diabetes, cholesterol, liver and kidney function, vitamins and reproductive hormones.",
+  "biomarkers": {
+   "totalCount": 14,
+   "categories": [
+    {
+     "title": "Blood Health",
+     "items": [
+      "Complete Blood Count",
+      "Serum Iron & Ferritin"
+     ]
+    },
+    {
+     "title": "Diabetes & Metabolism",
+     "items": [
+      "Fasting Blood Glucose",
+      "HbA1c"
+     ]
+    },
+    {
+     "title": "Heart Health",
+     "items": [
+      "Full Lipid Profile"
+     ]
+    },
+    {
+     "title": "Liver & Kidney",
+     "items": [
+      "Liver Function Test",
+      "Kidney Function Test"
+     ]
+    },
+    {
+     "title": "Thyroid",
+     "items": [
+      "TSH & Free T4"
+     ]
+    },
+    {
+     "title": "Vitamins & Minerals",
+     "items": [
+      "Vitamin D",
+      "Vitamin B12",
+      "Calcium"
+     ]
+    },
+    {
+     "title": "Female Hormones",
+     "items": [
+      "FSH, LH & Estradiol"
+     ]
+    }
+   ]
+  },
+  "preparation": {
+   "title": "Test Preparation",
+   "points": [
+    "10–12 hours fasting is recommended before collection.",
+    "Water is allowed during fasting.",
+    "Avoid heavy exercise before testing.",
+    "Inform the medical team about supplements and medications.",
+    "Share relevant hormonal medication details when requested."
+   ]
+  },
+  "homeCollection": {
+   "title": "Home Collection",
+   "description": "A licensed nurse collects your sample at home, office or hotel in Dubai, providing a convenient and comfortable testing experience.",
+   "locations": [
+    "Home",
+    "Office",
+    "Hotel"
+   ]
+  },
+  "reports": {
+   "title": "Reports",
+   "description": "Most routine wellness results are processed within 24–48 hours, with selected tests potentially taking longer.",
+   "standardTurnaround": "24–48 hours",
+   "specializedTurnaround": "2–4 working days"
+  },
+  "pricing": {
+   "amount": 0,
+   "currency": "AED",
+   "displayPrice": "Price on request",
+   "billingUnit": "one-time",
+   "monthlyStartingPrice": null,
+   "installment": {
+    "enabled": false,
+    "count": null,
+    "amount": null,
+    "provider": ""
+   }
+  },
+  "metaDescription": "Women Wellness Package in Dubai with home blood collection covering CBC, iron, diabetes, cholesterol, liver, kidney, thyroid, vitamins and hormones.",
+  "status": "active",
+  "featured": true,
+  "displayOrder": 6
+ }
+]

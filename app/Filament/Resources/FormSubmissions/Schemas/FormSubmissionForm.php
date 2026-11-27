@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Filament\Resources\FormSubmissions\Schemas;
+
+use App\Models\FormSubmission;
+use Filament\Forms\Components\Select;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+
+class FormSubmissionForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make()->columnSpanFull()->columns(2)->schema([
+                TextEntry::make('type')->formatStateUsing(fn ($state) => FormSubmission::TYPES[$state] ?? $state),
+                TextEntry::make('created_at')->label('Received')->dateTime('d M Y, g:i A', 'Asia/Dubai'),
+                TextEntry::make('name'),
+                TextEntry::make('service')->placeholder('—'),
+                TextEntry::make('email')->copyable()->placeholder('—'),
+                TextEntry::make('phone')->copyable()->placeholder('—'),
+                TextEntry::make('message')->columnSpanFull()->prose()->placeholder('—'),
+                Select::make('status')->options(['unread' => 'Unread', 'read' => 'Read', 'replied' => 'Replied', 'archived' => 'Archived'])->required()->native(false),
+            ]),
+        ]);
+    }
+}

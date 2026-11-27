@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Filament\Resources\FormSubmissions;
+
+use App\Filament\Resources\FormSubmissions\Pages\EditFormSubmission;
+use App\Filament\Resources\FormSubmissions\Pages\ListFormSubmissions;
+use App\Filament\Resources\FormSubmissions\Schemas\FormSubmissionForm;
+use App\Filament\Resources\FormSubmissions\Tables\FormSubmissionsTable;
+use App\Models\FormSubmission;
+use BackedEnum;
+use UnitEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+
+class FormSubmissionResource extends Resource
+{
+    protected static ?string $model = FormSubmission::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Bookings';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $modelLabel = 'Message';
+
+    protected static ?string $recordTitleAttribute = 'name';
+
+    protected static ?string $navigationLabel = 'Messages';
+
+    protected static ?string $pluralModelLabel = 'Messages';
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = static::getModel()::where('status', 'unread')->count();
+
+        return $count ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'danger';
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return FormSubmissionForm::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return FormSubmissionsTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            //
+        ];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListFormSubmissions::route('/'),
+            'edit' => EditFormSubmission::route('/{record}/edit'),
+        ];
+    }
+}

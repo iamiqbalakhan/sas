@@ -1,0 +1,149 @@
+[
+ {
+  "name": "Blood Tests",
+  "slug": "blood-tests",
+  "icon": "Droplet",
+  "description": "General blood investigations and routine diagnostic tests.",
+  "order": 1
+ },
+ {
+  "name": "Complete Blood Count & Hematology",
+  "slug": "cbc-hematology",
+  "icon": "TestTube",
+  "description": "CBC, hemoglobin, blood cells and hematology investigations.",
+  "order": 2
+ },
+ {
+  "name": "Diabetes",
+  "slug": "diabetes",
+  "icon": "Activity",
+  "description": "Blood sugar, HbA1c and diabetes monitoring tests.",
+  "order": 3
+ },
+ {
+  "name": "Thyroid",
+  "slug": "thyroid",
+  "icon": "Zap",
+  "description": "Thyroid profile including TSH, T3 and T4.",
+  "order": 4
+ },
+ {
+  "name": "Liver Function",
+  "slug": "liver-function",
+  "icon": "ScanHeart",
+  "description": "Liver enzymes, bilirubin and liver health assessment.",
+  "order": 5
+ },
+ {
+  "name": "Kidney Function",
+  "slug": "kidney-function",
+  "icon": "ShieldPlus",
+  "description": "Kidney profile including creatinine, urea and eGFR.",
+  "order": 6
+ },
+ {
+  "name": "Lipid Profile",
+  "slug": "lipid-profile",
+  "icon": "HeartPulse",
+  "description": "Cholesterol, HDL, LDL and triglyceride tests.",
+  "order": 7
+ },
+ {
+  "name": "Cardiac Health",
+  "slug": "cardiac",
+  "icon": "Heart",
+  "description": "Heart health and cardiac risk marker tests.",
+  "order": 8
+ },
+ {
+  "name": "Vitamins & Nutrition",
+  "slug": "vitamins",
+  "icon": "Sparkles",
+  "description": "Vitamin, iron and nutritional deficiency screening.",
+  "order": 9
+ },
+ {
+  "name": "Hormones",
+  "slug": "hormones",
+  "icon": "Orbit",
+  "description": "Hormonal profile including reproductive and endocrine hormones.",
+  "order": 10
+ },
+ {
+  "name": "Coagulation",
+  "slug": "coagulation",
+  "icon": "Shield",
+  "description": "Blood clotting and coagulation profile tests.",
+  "order": 11
+ },
+ {
+  "name": "Allergy",
+  "slug": "allergy",
+  "icon": "Flower2",
+  "description": "Allergy and IgE related diagnostic tests.",
+  "order": 12
+ },
+ {
+  "name": "Autoimmune",
+  "slug": "autoimmune",
+  "icon": "ShieldCheck",
+  "description": "Autoimmune disease screening and antibody tests.",
+  "order": 13
+ },
+ {
+  "name": "Cancer Markers",
+  "slug": "cancer-markers",
+  "icon": "Ribbon",
+  "description": "Tumor markers and cancer screening investigations.",
+  "order": 14
+ },
+ {
+  "name": "Infectious Diseases",
+  "slug": "infectious-diseases",
+  "icon": "Virus",
+  "description": "Tests for viral, bacterial and infectious diseases.",
+  "order": 15
+ },
+ {
+  "name": "Tuberculosis",
+  "slug": "tuberculosis",
+  "icon": "Lungs",
+  "description": "Tuberculosis diagnosis and monitoring tests.",
+  "order": 16
+ },
+ {
+  "name": "Microbiology",
+  "slug": "microbiology",
+  "icon": "Microscope",
+  "description": "Culture, sensitivity and microbiology investigations.",
+  "order": 17
+ },
+ {
+  "name": "Urine Tests",
+  "slug": "urine-tests",
+  "icon": "FlaskConical",
+  "description": "Routine urine examination and urine profile tests.",
+  "order": 18
+ },
+ {
+  "name": "Stool Tests",
+  "slug": "stool-tests",
+  "icon": "FlaskRound",
+  "description": "Routine stool examination and gastrointestinal tests.",
+  "order": 19
+ },
+ {
+  "name": "Genetic Tests",
+  "slug": "genetics",
+  "icon": "Dna",
+  "description": "DNA, genetic mutation and inherited disorder testing.",
+  "order": 20
+ },
+ {
+  "name": "Toxicology",
+  "slug": "toxicology",
+  "icon": "ShieldAlert",
+  "description": "Drug screening and toxicology investigations.",
+  "order": 21
+ }
+]

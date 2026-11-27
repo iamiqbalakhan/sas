@@ -1,0 +1,2 @@
+{"id":"homepage","section":"homepage","data":{"heroHeading":"Live heading","statistics":[{"label":"Patients","value":"1000+"}]},"updatedAt":{"$date":"2026-05-01T00:00:00Z"}}
+{"id":"faqs","section":"faqs","data":{"faqs":[{"q":"Do you cover Sharjah?","a":"Yes."},{"q":"Are nurses DHA licensed?","a":"Yes, all of them."}]}}
