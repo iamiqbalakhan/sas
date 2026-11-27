@@ -1,3 +1,7 @@
+import { notFound } from "next/navigation";
+import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
+import { absoluteUrl } from "@/lib/cms";
+import { buildMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -44,10 +48,13 @@ export async function generateMetadata({ params }: PackagePageProps) {
   try {
     const packageData = await packagesService.getPublicPackage(slug);
 
-    return {
+    return buildMetadata({
+      path: `/packages/${packageData.slug}`,
       title: packageData.title,
-      description: packageData.metaDescription,
-    };
+      description: packageData.metaDescription || packageData.tagline,
+      image: packageData.heroImage,
+      seo: packageData.seo,
+    });
   } catch {
     return {
       title: "Health Package",
@@ -67,7 +74,7 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
   }
 
   if (!packageData) {
-    return <PackageNotFound />;
+    notFound(); // real 404 status, not a soft 404
   }
 
   const price =
@@ -77,8 +84,24 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
 
   const category = formatCategory(packageData.category);
 
+  const packageLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: packageData.title,
+    description: packageData.metaDescription || packageData.tagline,
+    image: packageData.heroImage || undefined,
+    url: absoluteUrl(`/packages/${packageData.slug}`),
+    category: "Home lab test package",
+    brand: { "@type": "Brand", name: "Sila Al Shifa Home Healthcare" },
+    offers:
+      packageData.pricing?.amount > 0
+        ? { "@type": "Offer", price: packageData.pricing.amount, priceCurrency: packageData.pricing.currency || "AED", availability: "https://schema.org/InStock", url: absoluteUrl(`/packages/${packageData.slug}`) }
+        : undefined,
+  };
+
   return (
     <main className="min-h-screen bg-[var(--ba-paper)]">
+      <JsonLd data={[packageLd, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Packages", path: "/packages" }, { name: packageData.title, path: `/packages/${packageData.slug}` }])]} />
       <section className="border-b border-[var(--ba-line)] bg-white">
         <div className="mx-auto max-w-7xl px-6 py-5 lg:px-10">
           <Link

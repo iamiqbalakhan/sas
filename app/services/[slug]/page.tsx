@@ -24,6 +24,9 @@ import ServiceBookingModal, {
 import ServiceBookingTrigger from "@/components/services/ServiceBookingTrigger";
 import packagesService, { Package } from "@/services/packages.service";
 import { FaWhatsapp } from "react-icons/fa6";
+import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
+import { absoluteUrl, getSite } from "@/lib/cms";
+import { buildMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   try {
@@ -49,18 +52,13 @@ export async function generateMetadata({
   try {
     const service = await servicesService.getPublicService(slug);
 
-    return {
-      title: `${service.title} | SAS Homecares`,
-      description: service.metaDescription,
-      alternates: {
-        canonical: `/services/${service.slug}`,
-      },
-      openGraph: {
-        title: service.title,
-        description: service.metaDescription,
-        images: service.heroImage ? [service.heroImage] : undefined,
-      },
-    };
+    return buildMetadata({
+      path: `/services/${service.slug}`,
+      title: service.title,
+      description: service.metaDescription || service.tagline,
+      image: service.heroImage,
+      seo: service.seo,
+    });
   } catch {
     return {};
   }
@@ -113,8 +111,22 @@ export default async function ServicePage({
     };
   });
 
+  const site = await getSite();
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: service.title,
+    serviceType: service.navLabel,
+    description: service.metaDescription || service.tagline,
+    url: absoluteUrl(`/services/${service.slug}`),
+    image: service.heroImage || undefined,
+    provider: { "@id": `${site.seo.siteUrl}/#organization` },
+    areaServed: (site.seo.organization.areaServed ?? []).map((name) => ({ "@type": "City", name })),
+  };
+
   return (
     <main className="bg-[var(--ba-paper)] text-[var(--text-primary)]">
+      <JsonLd data={[serviceLd, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Services", path: "/services" }, { name: service.title, path: `/services/${service.slug}` }])]} />
       <section className="relative overflow-hidden bg-[var(--ba-navy-deep)]">
         <div
           aria-hidden

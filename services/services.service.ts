@@ -49,6 +49,7 @@ export interface ServiceOfferings {
 }
 
 export interface Service {
+    seo?: import("@/lib/cms").Seo;
     id: string;
     slug: string;
     navLabel: string;
