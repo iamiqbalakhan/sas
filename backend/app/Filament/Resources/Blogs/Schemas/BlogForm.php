@@ -22,6 +22,7 @@ class BlogForm
                     Fields::title(),
                     Fields::slug()->helperText('Page address: /blogs/<slug>. Keep the old WordPress slug so Google rankings carry over.'),
                     RichEditor::make('content')->columnSpanFull()
+                        ->fileAttachmentsDisk('public')->fileAttachmentsDirectory('uploads/blogs')->fileAttachmentsVisibility('public')
                         ->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList', 'blockquote'], ['undo', 'redo']]),
                     Textarea::make('excerpt')->rows(3)->helperText('Shown on the blog list. Filled automatically from the content if left empty.'),
                 ]),

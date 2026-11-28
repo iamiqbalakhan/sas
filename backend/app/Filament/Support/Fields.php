@@ -41,13 +41,13 @@ class Fields
         return Select::make('status')->options($options)->default($default)->required()->native(false);
     }
 
-    /** Image fields hold a URL (Cloudinary, the old site, or an upload from the Media library). */
+    /** Image fields hold a URL: normally an upload from the Media library (stored on this server). */
     public static function image(string $name, ?string $label = null): TextInput
     {
         return TextInput::make($name)
             ->label($label)
             ->maxLength(1024)
-            ->placeholder('https://res.cloudinary.com/...')
+            ->placeholder('https://admin.sashomecares.com/storage/...')
             ->helperText('Paste an image URL. Upload new images in Website → Media library and copy the link.');
     }
 }

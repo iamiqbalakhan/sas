@@ -140,4 +140,13 @@ class AdminFormsTest extends TestCase
         $media->delete();
         Storage::disk('public')->assertMissing($media->path);
     }
+
+    public function test_editor_image_uploads_are_stored_publicly_on_this_server(): void
+    {
+        $component = collect(Livewire::test(CreateBlog::class)->instance()->getSchema('form')->getFlatComponents(withHidden: true))
+            ->first(fn ($c) => $c instanceof \Filament\Forms\Components\RichEditor);
+
+        $this->assertSame('public', $component->getFileAttachmentsDiskName());
+        $this->assertSame('public', $component->getFileAttachmentsVisibility());
+    }
 }

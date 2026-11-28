@@ -31,6 +31,7 @@ class KbArticleForm
                     Textarea::make('answer')->label('Short answer')->required()->rows(4)->maxLength(1200)
                         ->helperText('2–4 sentences that answer the question directly. This is what Google rich results and AI assistants quote.'),
                     RichEditor::make('body')->label('Full article (optional)')
+                        ->fileAttachmentsDisk('public')->fileAttachmentsDirectory('uploads/knowledge-base')->fileAttachmentsVisibility('public')
                         ->toolbarButtons([['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList', 'blockquote', 'table'], ['undo', 'redo']]),
                 ]),
                 Seo::section(),

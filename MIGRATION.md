@@ -135,6 +135,28 @@ Also check by hand before the DNS switch:
 - [ ] One test booking and one contact form on staging reach email and TeleCRM.
 - [ ] Missing images below are re-uploaded or replaced.
 
+## Images: stored on Hostinger (no CDN)
+
+All images live on the Hostinger server, in `backend/storage/app/public`, served as `https://admin.sashomecares.com/storage/...`. No Cloudinary or other CDN account is used, so nothing can expire or get disabled again.
+
+- Leave `CLOUDINARY_URL` empty in `backend/.env`. That is the default.
+- Run `php artisan storage:link` once after deploying (DEPLOY.md, Part 3).
+- New uploads stay on Hostinger too: the media library, image fields, and pictures inserted in the blog, page and knowledge-base editors.
+- The website still resizes and compresses images automatically (Next.js image optimisation), so the large originals don't slow pages down.
+- The images are included in Hostinger's normal website backups.
+
+### Loading your backup archive (tar or zip) onto Hostinger
+
+1. hPanel → **File Manager** → open `domains/<backend site>/public_html/backend/storage/app/` and create a folder `backup`.
+2. Upload your archive (`.tar`, `.tar.gz` or `.zip`) into `backup`, then right-click → **Extract**. Or in SSH: `cd storage/app/backup && tar -xf your-backup.tar`.
+3. Check the folder contains `media-original/`, `media-rescued/` and `media-rescued/manifest.csv` (the layout of the backup zip I sent). If your archive is laid out differently, send me its file list and I'll adapt the manifest.
+4. Run, in SSH from the `backend` folder, **after** the content imports (MIGRATION step 3):
+   ```bash
+   php artisan sas:relink-media storage/app/backup/media-rescued/manifest.csv --base=storage/app/backup
+   ```
+   This copies every image into `storage/app/public/legacy/` and rewrites all image links to the Hostinger address.
+5. When `sas:migration-report` passes, delete `storage/app/backup` to save space. The images are already copied into `storage/app/public`.
+
 ## Images: status (28 Nov, after your Cloudinary export)
 
 - Services, packages, blogs (covers and inline images), homepage hero, media library: **all self-hosted**. 0 Cloudinary links left after `sas:relink-media`.

@@ -24,6 +24,7 @@ class PageForm
                         ->helperText('The page address: sashomecares.com/<slug>. e.g. privacy-policy, home-care-jumeirah'),
                     TextInput::make('subtitle')->maxLength(500),
                     RichEditor::make('content')->columnSpanFull()
+                        ->fileAttachmentsDisk('public')->fileAttachmentsDirectory('uploads/pages')->fileAttachmentsVisibility('public')
                         ->toolbarButtons([['bold', 'italic', 'underline', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList', 'blockquote', 'table'], ['undo', 'redo']]),
                 ]),
                 Seo::section(),
