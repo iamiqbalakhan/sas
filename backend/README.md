@@ -55,13 +55,13 @@ Tests: `php artisan test` (63 tests: API contract, admin pages and forms, roles,
 
 Hostinger's Business / Cloud web hosting runs Laravel. Use PHP 8.3 or newer.
 
-1. **Create the site**: a subdomain such as `api.sashomecares.com`, plus a MySQL database and user (hPanel → Databases).
+1. **Create the site**: a subdomain such as `cms.sashomecares.com`, plus a MySQL database and user (hPanel → Databases).
 2. **Get the code there**: hPanel → Advanced → Git, connect this repository, deploy to the site folder.
 3. **Point the site at `public/`**: hPanel → Websites → *Website settings* lets you change the document root to `.../public`. If your plan can't, replace `public_html` with a symlink to `public`.
 4. **SSH in** (hPanel → Advanced → SSH) and run:
 
    ```bash
-   cd ~/domains/api.sashomecares.com/public_html   # your site folder
+   cd ~/domains/cms.sashomecares.com/public_html   # your site folder
    composer install --no-dev --optimize-autoloader
    cp .env.example .env && nano .env              # fill DB_*, MAIL_*, APP_URL, CORS_*, BOOKING_*
    php artisan key:generate
@@ -101,7 +101,7 @@ The database password belongs only in `.env` on the server, never in Git.
 In `sila-al-shifa`, set:
 
 ```
-NEXT_PUBLIC_API_URL=https://api.sashomecares.com/api/v1/public
+NEXT_PUBLIC_API_URL=https://cms.sashomecares.com/api/v1/public
 ```
 
 If you upload images to the Media library *without* Cloudinary, add the backend domain to `images.remotePatterns` in `next.config.mjs`.

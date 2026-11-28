@@ -1,0 +1,26 @@
+{
+  "exportedAt": "2026-11-28T10:00:00Z",
+  "appointments": [
+    {"id": "9b0c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3", "type": "appointment", "appointment": "Health Package - Full Body Check-Up",
+     "customer": {"name": "Mariam K", "phone": "0551234567", "email": "mariam@example.com"},
+     "appointmentDate": "2026-11-02", "appointmentTime": "09:30", "timezone": "Asia/Dubai",
+     "package": {"id": "full-body-check-up", "slug": "full-body-check-up", "title": "Full Body Check-Up", "amount": 350, "currency": "AED"},
+     "addOnTests": [], "pricing": {"packageAmount": 350, "addOnTotal": 0, "totalAmount": 350, "currency": "AED"},
+     "location": {"latitude": 25.07, "longitude": 55.14, "accuracy": 20, "source": "browser-geolocation"},
+     "status": "unread", "source": "public-website", "createdAt": "2026-11-01T18:20:00.000Z", "updatedAt": "2026-11-01T18:20:00.000Z"}
+  ],
+  "test_bookings": [],
+  "form_submissions": [
+    {"id": "1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f", "type": "contact", "name": "Omar", "email": "omar@example.com", "phone": "0509998888",
+     "service": "Nurse at Home", "message": "Need a nurse for my father", "status": "unread", "createdAt": "2026-10-20T08:00:00.000Z"}
+  ],
+  "testimonials": [
+    {"id": "2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a", "patientName": "Huda", "photo": "", "review": "Fast and caring nurse.", "rating": 5, "status": "active"}
+  ],
+  "doctors": [],
+  "media": [{"id": "3e4f5a6b-7c8d-4e9f-0a1b-2c3d4e5f6a7b", "name": "hero", "url": "https://res.cloudinary.com/xci9qwsr/image/upload/v1/sas-homecare/homepage/hero.jpg", "folder": "homepage"}],
+  "website": [{"id": "about", "section": "about", "data": {"title": "About us", "content": "We care."}}],
+  "settings": {"hospital": {"name": "Sila Al Shifa", "phone": "+971547306263"}},
+  "users": [{"name": "Dr. Sarah Chen", "email": "admin@healthcare.com", "role": "super_admin"}],
+  "counts": {"appointments": 1, "form_submissions": 1, "testimonials": 1, "media": 1, "users": 1}
+}

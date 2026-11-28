@@ -56,7 +56,7 @@ export default function AboutServices() {
 
       <div className="relative">
         <Image
-          src="https://res.cloudinary.com/xci9qwsr/image/upload/v1790576141/about-page-2.jpg"
+          src="/images/legacy/about-page-2.jpg"
           alt="Home healthcare professional with patient"
           width={560}
           height={640}

@@ -20,7 +20,7 @@ export default function AboutHero() {
 
       <div className="relative mt-10">
         <Image
-          src="https://res.cloudinary.com/xci9qwsr/image/upload/v1790576102/about-page.jpg"
+          src="/images/legacy/about-page.jpg"
           alt="Sila Al Shifa Home Healthcare team"
           width={1200}
           height={640}

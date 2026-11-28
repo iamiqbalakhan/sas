@@ -15,8 +15,8 @@ class CrmSync
     public static function column(): TextColumn
     {
         return TextColumn::make('crm_status')->label('CRM')->badge()
-            ->formatStateUsing(fn ($state) => ['synced' => 'Synced', 'failed' => 'Failed', 'pending' => 'Waiting', 'skipped' => 'Skipped'][$state] ?? $state)
-            ->color(fn ($state) => ['synced' => 'success', 'failed' => 'danger', 'pending' => 'gray', 'skipped' => 'gray'][$state] ?? 'gray')
+            ->formatStateUsing(fn ($state) => ['synced' => 'Synced', 'failed' => 'Failed', 'pending' => 'Waiting', 'skipped' => 'Skipped', 'imported' => 'Imported'][$state] ?? $state)
+            ->color(fn ($state) => ['synced' => 'success', 'failed' => 'danger', 'pending' => 'gray', 'skipped' => 'gray', 'imported' => 'info'][$state] ?? 'gray')
             ->tooltip(fn ($record) => $record->crm_error)
             ->toggleable();
     }

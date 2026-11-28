@@ -158,6 +158,9 @@ class ImportMongo extends Command
     private function save(string $model, string|int $id, array $attributes): void
     {
         $record = $model::findOrNew($id);
+        if ($record->exists && isset($attributes['crm_status']) && $record->crm_status !== 'imported') {
+            unset($attributes['crm_status']);
+        }
         $record->forceFill(['id' => $id] + $attributes);
         $record->timestamps = false;
         $record->save();
@@ -242,6 +245,10 @@ class ImportMongo extends Command
         $section = $d['id'] ?? $d['section'];
         if ($section === 'faqs') {
             $general = KbCategory::firstOrCreate(['slug' => 'general'], ['name' => 'General', 'display_order' => 1]);
+            // Real FAQs replace the starter placeholders created by the seeder.
+            KbArticle::where('kb_category_id', $general->id)->whereIn('slug', [
+                'what-services-does-sila-al-shifa-home-healthcare-provide', 'who-delivers-the-care', 'how-quickly-can-someone-reach-me',
+            ])->delete();
             foreach (array_values($d['data']['faqs'] ?? []) as $i => $f) {
                 $q = $f['q'] ?? $f['question'];
                 KbArticle::updateOrCreate(['kb_category_id' => $general->id, 'slug' => Str::limit(Str::slug($q), 180, '')], [
@@ -288,7 +295,7 @@ class ImportMongo extends Command
             'appointment_time' => $d['appointmentTime'] ?? $d['preferredTime'] ?? null, 'timezone' => $d['timezone'] ?? 'Asia/Dubai',
             'package' => $d['package'] ?? null, 'add_on_tests' => $d['addOnTests'] ?? [], 'pricing' => $d['pricing'] ?? null,
             'location' => $d['location'] ?? null, 'status' => $d['status'] ?? 'unread', 'source' => $d['source'] ?? 'public-website',
-        ] + $this->stamps($d));
+        ] + $this->crm() + $this->stamps($d));
     }
 
     private function testBooking(array $d): void
@@ -299,7 +306,7 @@ class ImportMongo extends Command
             'appointment_date' => $this->date($d['appointmentDate'] ?? null), 'appointment_time' => $d['appointmentTime'] ?? null,
             'tests' => $d['tests'] ?? [], 'pricing' => $d['pricing'] ?? null, 'location' => $d['location'] ?? null,
             'status' => $d['status'] ?? 'unread', 'source' => $d['source'] ?? 'public-website',
-        ] + $this->stamps($d));
+        ] + $this->crm() + $this->stamps($d));
     }
 
     private function submission(array $d): void
@@ -309,7 +316,13 @@ class ImportMongo extends Command
             'type' => $d['type'] ?? 'contact', 'name' => $d['name'] ?? null, 'email' => $d['email'] ?? null,
             'phone' => $d['phone'] ?? null, 'service' => $d['service'] ?? null, 'message' => $d['message'] ?? null,
             'data' => Arr::except($d, $known) ?: null, 'status' => $d['status'] ?? 'unread',
-        ] + $this->stamps($d));
+        ] + $this->crm() + $this->stamps($d));
+    }
+
+    /** Old leads are not pushed to TeleCRM automatically (only via "Send ALL past leads"). Keeps an existing sync status. */
+    private function crm(): array
+    {
+        return ['crm_status' => 'imported'];
     }
 
     private function uuid(array $d): string

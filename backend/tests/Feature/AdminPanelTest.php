@@ -121,4 +121,13 @@ class AdminPanelTest extends TestCase
         $this->get('/admin')->assertRedirect('/admin/login');
         $this->actingAs($this->user(Role::SuperAdmin, 'inactive'))->get('/admin')->assertForbidden();
     }
+
+    public function test_old_admin_bookmarks_redirect_to_new_screens(): void
+    {
+        $this->get('/admin/dashboard')->assertRedirect('/admin');
+        $this->get('/admin/tests')->assertRedirect('/admin/lab-tests');
+        $this->get('/admin/website/homepage')->assertRedirect('/admin/homepage');
+        $this->get('/admin/forms/contact')->assertStatus(301);
+        $this->get('/')->assertRedirect('/admin');
+    }
 }

@@ -5,9 +5,9 @@ This sets up a **staging** copy. The live sashomecares.com WordPress site keeps 
 
 | | Address (example) | What |
 |---|---|---|
-| Backend (CMS + API) | `https://api.sashomecares.com` | Laravel, PHP + MySQL |
+| Backend (CMS + API) | `https://cms.sashomecares.com` | Laravel, PHP + MySQL |
 | Website (staging) | `https://staging.sashomecares.com` | Next.js, Node.js app |
-| Admin panel | `https://api.sashomecares.com/admin` | Staff login |
+| Admin panel | `https://cms.sashomecares.com/admin` | Staff login |
 
 > Use the **SAS Hostinger account only** (not CEECO). You need a **Business** or **Cloud** web hosting plan: Node.js apps are not available on cheaper plans.
 
@@ -60,7 +60,7 @@ This sets up a **staging** copy. The live sashomecares.com WordPress site keeps 
 2. Connect and run:
 
 ```bash
-cd ~/domains/api.sashomecares.com/public_html/backend
+cd ~/domains/cms.sashomecares.com/public_html/backend
 php -v                                    # must say 8.3 or newer
 composer install --no-dev --optimize-autoloader
 cp .env.example .env
@@ -73,7 +73,7 @@ nano .env
 APP_NAME="SAS Homecare"
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://api.sashomecares.com
+APP_URL=https://cms.sashomecares.com
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -126,15 +126,15 @@ php artisan optimize
 6. If a command fails with *permission denied* on storage: `chmod -R 775 storage bootstrap/cache`.
 
 **Check:**
-- [ ] `https://api.sashomecares.com/api/v1/public/services` shows JSON with 7 services
-- [ ] `https://api.sashomecares.com/admin` shows the login page, and you can sign in
+- [ ] `https://cms.sashomecares.com/api/v1/public/services` shows JSON with 7 services
+- [ ] `https://cms.sashomecares.com/admin` shows the login page, and you can sign in
 
 ## Part 4: Cron job (TeleCRM retries)
 
 hPanel → **Advanced → Cron Jobs** → Custom, **every minute** (`* * * * *`):
 
 ```
-/usr/bin/php /home/u123456789/domains/api.sashomecares.com/public_html/backend/artisan schedule:run
+/usr/bin/php /home/u123456789/domains/cms.sashomecares.com/public_html/backend/artisan schedule:run
 ```
 
 Replace `u123456789` with your username; `pwd` in SSH shows the full path. If `/usr/bin/php` is the wrong version, use the path from `which php`.
@@ -153,7 +153,7 @@ Replace `u123456789` with your username; `pwd` in SSH shows the full path. If `/
 
 ```
 NEXT_PUBLIC_SITE_URL=https://staging.sashomecares.com
-NEXT_PUBLIC_API_URL=https://api.sashomecares.com/api/v1/public
+NEXT_PUBLIC_API_URL=https://cms.sashomecares.com/api/v1/public
 ```
 
 5. Deploy and wait for the build to finish. If it fails, copy the build log and send it to me.
@@ -189,7 +189,7 @@ This copies current appointments, bookings, messages, blogs, homepage content an
 3. In SSH:
 
    ```bash
-   cd ~/domains/api.sashomecares.com/public_html/backend
+   cd ~/domains/cms.sashomecares.com/public_html/backend
    php artisan sas:import-mongo storage/app/mongo-export --dry-run
    php artisan sas:import-mongo storage/app/mongo-export
    rm -rf storage/app/mongo-export          # contains patient data
@@ -199,7 +199,7 @@ This copies current appointments, bookings, messages, blogs, homepage content an
 
 ## Part 8: Set up the admin (about 20 minutes)
 
-Sign in at `https://api.sashomecares.com/admin`.
+Sign in at `https://cms.sashomecares.com/admin`.
 
 - [ ] **Settings → Staff users**: add your team. *Editor* = content only; *Admin* = also bookings; *Super admin* = also staff and TeleCRM.
 - [ ] **Settings → TeleCRM**:
@@ -221,14 +221,16 @@ Test a booking end to end on staging:
 
 ## Part 9: Go live (only when staging is approved)
 
+0. Follow **MIGRATION.md** first: final content refresh, old admin export, image relink, and the count checklist must pass.
 1. Hostinger Node.js app → **Domains**: add `sashomecares.com` and `www.sashomecares.com`.
-2. Change the app's environment variable to `NEXT_PUBLIC_SITE_URL=https://sashomecares.com` and **redeploy**.
+1b. Backend site → add the domain **`admin.sashomecares.com`** (it currently points to Vercel), so the API address and staff bookmarks stay exactly the same as today. Then set `APP_URL=https://admin.sashomecares.com` in the backend `.env`.
+2. Change the app's environment variables to `NEXT_PUBLIC_SITE_URL=https://sashomecares.com` and `NEXT_PUBLIC_API_URL=https://admin.sashomecares.com/api/v1/public` (the same address the live site uses today), then **redeploy**.
 3. Backend `.env`, then `php artisan optimize`:
    ```
    CORS_ALLOWED_ORIGINS=https://sashomecares.com,https://www.sashomecares.com
    WEBSITE_URL=https://sashomecares.com
    ```
-4. DNS: point `sashomecares.com` and `www` at the Node.js app (A record or CNAME as Hostinger shows). Install SSL.
+4. DNS: point `sashomecares.com` and `www` at the Node.js app, and `admin` at the backend site (it moves away from Vercel). Use the A record or CNAME Hostinger shows. Install SSL for all three.
 5. Keep the WordPress hosting for 2 weeks as a fallback, but stop editing it.
 6. Google Search Console:
    - Add the property and paste the verification code in Admin → Settings → SEO.
@@ -243,7 +245,7 @@ Test a booking end to end on staging:
 - Code changes: push to `main`. The website redeploys from Hostinger's Node.js panel (or automatically with auto-deploy). For the backend, pull with hPanel → Git → Deploy, then in SSH:
 
   ```bash
-  cd ~/domains/api.sashomecares.com/public_html/backend
+  cd ~/domains/cms.sashomecares.com/public_html/backend
   composer install --no-dev -o && php artisan migrate --force && php artisan optimize
   ```
 

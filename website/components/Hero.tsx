@@ -20,21 +20,21 @@ import homepageService, {
 const defaultSlides: any[] = [
   {
     image:
-      "https://res.cloudinary.com/xci9qwsr/image/upload/v1790571465/Banner.png",
+      "/images/legacy/banner.png",
     title: "",
     highlight: "",
     description: "",
   },
   {
     image:
-      "https://res.cloudinary.com/xci9qwsr/image/upload/v1790571465/Banner.png",
+      "/images/legacy/banner.png",
     title: "",
     highlight: "At Your Home",
     description: "",
   },
   {
     image:
-      "https://res.cloudinary.com/xci9qwsr/image/upload/v1790571465/Banner.png",
+      "/images/legacy/banner.png",
     title: "Trusted Healthcare",
     highlight: "For Every Family",
     description: "",

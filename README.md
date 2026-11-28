@@ -8,8 +8,8 @@ One repository, two apps:
 | `backend/` | CMS admin at `/admin` + the API the website reads (Laravel 13 + Filament) | PHP 8.3+, MySQL |
 
 ```
-Visitor ──► sashomecares.com (website/) ──► api.sashomecares.com/api/v1/public (backend/)
-Staff   ──► api.sashomecares.com/admin  (backend/)
+Visitor ──► sashomecares.com (website/) ──► cms.sashomecares.com/api/v1/public (backend/)
+Staff   ──► cms.sashomecares.com/admin  (backend/)
 Leads   ──► backend ──► TeleCRM + email
 ```
 
@@ -29,22 +29,22 @@ Leads   ──► backend ──► TeleCRM + email
   - Structured data (JSON-LD): MedicalBusiness, WebSite, Service, Product, BlogPosting, FAQPage, MedicalWebPage, BreadcrumbList.
 - **AI search (GEO)**: `/llms.txt` and `/llms-full.txt` are rebuilt from your live content. Each AI crawler (GPTBot, ClaudeBot, PerplexityBot, Google-Extended…) can be allowed or blocked from the admin.
 
-Details: [`backend/README.md`](backend/README.md). **Step-by-step deployment checklist: [`DEPLOY.md`](DEPLOY.md).**
+Details: [`backend/README.md`](backend/README.md). **Deployment checklist: [`DEPLOY.md`](DEPLOY.md). Backup & migration plan: [`MIGRATION.md`](MIGRATION.md).**
 
 ## Deploy on Hostinger (Business or Cloud plan)
 
-You need two sites on the same plan: the main domain for the website (Node.js) and a subdomain such as `api.sashomecares.com` for the backend (PHP). Both deploy from this one Git repository.
+You need two sites on the same plan: the main domain for the website (Node.js) and a subdomain such as `cms.sashomecares.com` for the backend (PHP). Both deploy from this one Git repository.
 
-### 1. Backend: `api.sashomecares.com`
+### 1. Backend: `cms.sashomecares.com`
 
-1. hPanel → **Websites → Add website** → the subdomain `api.sashomecares.com` (PHP site). Set PHP to 8.3 or newer.
+1. hPanel → **Websites → Add website** → the subdomain `cms.sashomecares.com` (PHP site). Set PHP to 8.3 or newer.
 2. hPanel → **Databases → MySQL**: create a database and user. Keep the password for step 4.
 3. hPanel → **Advanced → Git**: connect this repository (branch `main`) and deploy into the site folder.
 4. Point the site's document root at `backend/public`. If your plan doesn't allow that, replace `public_html` with a symlink to `backend/public`.
 5. hPanel → **Advanced → SSH access**, then:
 
    ```bash
-   cd ~/domains/api.sashomecares.com/public_html/backend   # wherever Git deployed it
+   cd ~/domains/cms.sashomecares.com/public_html/backend   # wherever Git deployed it
    composer install --no-dev --optimize-autoloader
    cp .env.example .env
    nano .env      # APP_URL, DB_*, MAIL_* (Brevo), CORS_ALLOWED_ORIGINS, BOOKING_ADMIN_EMAILS,
@@ -60,11 +60,11 @@ You need two sites on the same plan: the main domain for the website (Node.js) a
 6. hPanel → **Advanced → Cron jobs**, every minute:
 
    ```
-   cd ~/domains/api.sashomecares.com/public_html/backend && php artisan schedule:run
+   cd ~/domains/cms.sashomecares.com/public_html/backend && php artisan schedule:run
    ```
 
    This retries any lead that hasn't reached TeleCRM yet.
-7. Open `https://api.sashomecares.com/admin` and sign in.
+7. Open `https://cms.sashomecares.com/admin` and sign in.
 
 ### 2. Website: `sashomecares.com`
 
@@ -76,7 +76,7 @@ You need two sites on the same plan: the main domain for the website (Node.js) a
 
    ```
    NEXT_PUBLIC_SITE_URL=https://sashomecares.com
-   NEXT_PUBLIC_API_URL=https://api.sashomecares.com/api/v1/public
+   NEXT_PUBLIC_API_URL=https://cms.sashomecares.com/api/v1/public
    ```
 
    These are read at build time, so rebuild after changing them.
