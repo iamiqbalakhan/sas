@@ -167,28 +167,28 @@ export const standards = [
         eyebrow: "Sterile fluids",
         title: "Hospital-grade fluids and single-use equipment.",
         text: "Each session begins with sterile fluids and single-use, sealed equipment that is checked in front of you before anything is opened.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954910/Sterile_Fluids.png",
+        image: "/images/legacy/sterile-fluids.png",
     },
     {
         step: "02",
         eyebrow: "Clinician-guided",
         title: "Your drip is chosen after assessment, not before.",
         text: "A healthcare professional reviews your health history, medications and goals, then confirms which drip, if any, is appropriate.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954976/clinical-guided.png",
+        image: "/images/legacy/clinical-guided.png",
     },
     {
         step: "03",
         eyebrow: "Safe handling",
         title: "Sealed, labelled and handled with care.",
         text: "Products are stored and transported with appropriate handling, and labels and expiry details are verified before use.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790955104/safe-handeling.png",
+        image: "/images/legacy/safe-handeling.png",
     },
     {
         step: "04",
         eyebrow: "Trained hands",
         title: "Administered by qualified nurses.",
         text: "A trained healthcare professional places the cannula, monitors you during the session and explains aftercare before leaving.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790955224/trained-hamnds.png",
+        image: "/images/legacy/trained-hamnds.png",
     },
 ];
 
