@@ -47,7 +47,7 @@ export default function AboutServices() {
         </div>
 
         <Link
-          href="/book-an-appointment"
+          href="/book-appointment"
           className="focus-ring mt-8 inline-block rounded-full bg-[var(--ba-navy-deep)] px-7 py-3.5 font-semibold text-[var(--text-white)] transition-colors hover:bg-[var(--ba-navy)]"
         >
           Book an Appointment

@@ -57,7 +57,6 @@ export const drips: Drip[] = [
         tag: "Quick session",
         description:
             "A fluid-focused drip designed to help replenish hydration after travel, heat exposure or a busy schedule.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954194/01-express-hydration-drip.svg",
     },
     {
         slug: "classic-hydration",
@@ -66,7 +65,6 @@ export const drips: Drip[] = [
         tag: "Popular",
         description:
             "Hydration fluids combined with commonly used vitamins and minerals, selected by the clinician after assessment.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954195/02-classic-hydration-vitamins.svg",
     },
     {
         slug: "immune-support",
@@ -75,7 +73,6 @@ export const drips: Drip[] = [
         tag: "Popular",
         description:
             "A supportive blend often chosen during seasonal changes or periods of increased stress on the body.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954196/03-immune-support-drip.svg",
     },
     {
         slug: "vitamin-c",
@@ -83,7 +80,6 @@ export const drips: Drip[] = [
         category: "Immune Support",
         description:
             "Vitamin C delivered through a drip, suitable only after your clinician confirms it is appropriate for you.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954197/04-vitamin-c-drip.svg",
     },
     {
         slug: "vitamin-d",
@@ -91,7 +87,6 @@ export const drips: Drip[] = [
         category: "Energy & Wellness",
         description:
             "For people who may benefit from vitamin D support. Blood results and medical history guide the decision.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954198/05-vitamin-d-support-drip.svg",
     },
     {
         slug: "energy-boost",
@@ -99,7 +94,6 @@ export const drips: Drip[] = [
         category: "Energy & Wellness",
         description:
             "A B-vitamin focused drip commonly requested by people feeling run down or tired.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954199/06-energy-boost-drip.svg",
     },
     {
         slug: "anti-stress",
@@ -107,7 +101,6 @@ export const drips: Drip[] = [
         category: "Energy & Wellness",
         description:
             "Magnesium and vitamin support designed to fit into a broader plan for managing stress and rest.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954200/07-anti-stress-drip.svg",
     },
     {
         slug: "glutathione-glow",
@@ -116,7 +109,6 @@ export const drips: Drip[] = [
         tag: "Beauty",
         description:
             "An antioxidant-focused drip often chosen as part of a skin and wellness routine.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954201/08-glutathione-glow-drip.svg",
     },
     {
         slug: "skin-hair-nails",
@@ -124,7 +116,6 @@ export const drips: Drip[] = [
         category: "Skin & Beauty",
         description:
             "Vitamins and nutrients commonly associated with skin, hair and nail health, tailored to your assessment.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954202/09-skin-hair-nails-drip.svg",
     },
     {
         slug: "nad-plus",
@@ -133,7 +124,6 @@ export const drips: Drip[] = [
         tag: "Assessment required",
         description:
             "A longer-format infusion. Availability, dose and suitability are confirmed by a clinician before booking.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954204/10-nad-drip.svg",
     },
     {
         slug: "hangover-recovery",
@@ -141,7 +131,6 @@ export const drips: Drip[] = [
         category: "Recovery",
         description:
             "Fluids and supportive nutrients aimed at helping you feel more comfortable after a heavy night or long day.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954205/11-hangover-recovery-drip.svg",
     },
     {
         slug: "muscle-recovery",
@@ -149,7 +138,6 @@ export const drips: Drip[] = [
         category: "Fitness",
         description:
             "A recovery-focused blend for active people after intense training, guided by your clinician.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954206/12-muscle-recovery-drip.svg",
     },
     {
         slug: "performance-support",
@@ -157,7 +145,6 @@ export const drips: Drip[] = [
         category: "Fitness",
         description:
             "Hydration and nutrient support for athletes and regular gym-goers, tailored to your needs.",
-        image: "https://res.cloudinary.com/xci9qwsr/image/upload/v1790954207/13-performance-support-drip.svg",
     },
 ];
 
