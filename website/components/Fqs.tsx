@@ -41,7 +41,7 @@ export default function FAQs() {
       <div className="relative">
         <div className="relative overflow-hidden rounded-[28px]">
           <Image
-            src="https://res.cloudinary.com/xci9qwsr/image/upload/v1790576362/faqs.png"
+            src="/faqs-image.png"
             alt="Professional home healthcare"
             width={600}
             height={700}

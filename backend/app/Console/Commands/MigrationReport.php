@@ -33,7 +33,7 @@ class MigrationReport extends Command
 
     public function handle(): int
     {
-        $export = $this->option('export') ? json_decode((string) @file_get_contents($this->option('export')), true) ?? [] : [];
+        $export = $this->option('export') ? ImportAdminExport::normalize(json_decode((string) @file_get_contents($this->option('export')), true) ?? []) : [];
         $live = fn (string $name) => ($d = $this->option('live-backup')) && is_file("{$d}/{$name}.json")
             ? count(json_decode(file_get_contents("{$d}/{$name}.json"), true) ?? []) : null;
         $old = fn (string $exportKey, ?string $liveName = null) => isset($export[$exportKey]) ? count($export[$exportKey]) : ($liveName ? $live($liveName) : null);

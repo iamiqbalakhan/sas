@@ -28,6 +28,8 @@ class ImportAdminExport extends Command
             return self::FAILURE;
         }
 
+        $data = self::normalize($data);
+
         $collections = ['services', 'packages', 'categories', 'tests', 'blogs', 'website', 'doctors', 'testimonials', 'media', 'appointments', 'test_bookings', 'form_submissions'];
         if ($only = $this->option('only')) {
             $collections = array_intersect($collections, array_map('trim', explode(',', $only)));
@@ -49,10 +51,45 @@ class ImportAdminExport extends Command
         }
         $this->line('users             skipped ('.count($data['users'] ?? []).' in file): create staff in Admin → Settings → Staff users');
 
-        array_map('unlink', glob("{$dir}/*.json"));
+        @array_map('unlink', glob("{$dir}/*.json") ?: []);
         rmdir($dir);
         $this->warn('Delete the export file now: it contains patient data.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Accepts both export layouts:
+     *  - tools/old-admin-export.js: { appointments: [...], form_submissions: [...], website: [...] }
+     *  - endpoint dump:             { data: { "appointments": [...], "test-bookings": [...], "forms/contact": [...], "website/homepage": {...} } }
+     */
+    public static function normalize(array $export): array
+    {
+        if (! isset($export['data']) || ! is_array($export['data'])) {
+            return $export;
+        }
+
+        $out = ['website' => [], 'form_submissions' => []];
+        foreach ($export['data'] as $key => $value) {
+            $rows = is_array($value) && array_is_list($value) ? $value : (isset($value['data']) && is_array($value['data']) && array_is_list($value['data']) ? $value['data'] : null);
+
+            if (str_starts_with($key, 'forms/')) {
+                $type = ['contact' => 'contact', 'bookings' => 'booking', 'careers' => 'career', 'newsletter' => 'newsletter'][substr($key, 6)] ?? substr($key, 6);
+                foreach ($rows ?? [] as $r) {
+                    $out['form_submissions'][] = $r + ['type' => $type];
+                }
+            } elseif (str_starts_with($key, 'website/')) {
+                $section = substr($key, 8);
+                if (is_array($value) && ! array_is_list($value) && isset($value['data'])) {
+                    $out['website'][] = ['id' => $value['id'] ?? $section, 'section' => $section] + $value;
+                }
+            } elseif ($key === 'settings') {
+                $out['settings'] = $value;
+            } elseif ($rows !== null) {
+                $out[str_replace('-', '_', $key)] = $rows;
+            }
+        }
+
+        return $out;
     }
 }

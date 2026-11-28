@@ -136,7 +136,7 @@ export default function CreateYourOwnTestPage() {
         {/* Desktop Banner */}
         <div className="relative hidden h-[280px] w-full md:block lg:h-[300px]">
           <Image
-            src="https://res.cloudinary.com/xci9qwsr/image/upload/v1790578509/bg-test-page.png"
+            src="/images/legacy/lab-test-banner.png"
             alt="Healthcare professional providing diagnostic blood testing"
             fill
             priority
@@ -190,7 +190,7 @@ export default function CreateYourOwnTestPage() {
         <div className="relative md:hidden">
           <div className="relative h-[180px] w-full">
             <Image
-              src="https://res.cloudinary.com/xci9qwsr/image/upload/v1790578509/bg-test-page.png"
+              src="/images/legacy/lab-test-banner.png"
               alt="Healthcare professional providing diagnostic blood testing"
               fill
               priority

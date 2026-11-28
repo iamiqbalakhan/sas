@@ -21,6 +21,7 @@ class RedirectSeeder extends Seeder
             '/career' => '/contact',
             '/contact-us' => '/contact',
             '/make-appointment' => '/book-appointment',
+            '/book-an-appointment' => '/book-appointment', // was linked from the About page but never existed (404)
             '/wp-booking-calendar' => '/book-appointment',
             '/own-lab-test' => '/create-your-own-test',
             '/service/create-your-own-test' => '/create-your-own-test',

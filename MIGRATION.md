@@ -8,7 +8,7 @@
 | Old admin + API | admin.sashomecares.com | Next.js on **Vercel** | **MongoDB Atlas** (not MySQL) |
 | Images | res.cloudinary.com/**xci9qwsr** | Cloudinary | ⚠️ **account disabled** |
 
-> **Cloudinary is disabled.** Every image link answers `401: cloud_name xci9qwsr is disabled`. The live site still shows most images only because Hostinger's Next.js server cached copies. 61 of those were rescued into the backup (see section 2). **45 images are already broken on the live site** and couldn't be rescued; see "Missing images" below.
+> **Cloudinary is disabled.** Every image link answers `401: cloud_name xci9qwsr is disabled`. All images are now recovered: 35 originals from your Cloudinary export zip, the rest rescued from the live site's image cache, and blog size variants mapped to their full-size image. The new system hosts every image itself, so it no longer depends on Cloudinary.
 
 ## 1. Backups
 
@@ -17,7 +17,7 @@
 | Public content: 7 services, 21 packages, 36 blogs, 1,475 tests, 21 categories, homepage, 4 FAQs, media list | `php artisan sas:backup-live <folder>` (reads the old public API) | ✅ done 28 Nov; re-run just before go-live |
 | HTML snapshot of all 76 public URLs + URL list | backup folder `pages/`, `url-inventory.csv` | ✅ done |
 | Images | rescued from the live site's image cache: `media-rescued/` + `manifest.csv` | ✅ 61 rescued, 45 missing |
-| Login-only data: appointments (16), contact forms (3), testimonials (5), users (4), settings, media library, website sections | `backend/tools/old-admin-export.js`: paste in the browser console while logged in to the old admin. Downloads one JSON file. No password needed. | ⏳ **you run this** |
+| Login-only data: appointments (16), contact forms (3), testimonials (5), users (4), settings, media library, website sections | `backend/tools/old-admin-export.js`, or the endpoint dump you made (`sas-admin-full-export-2026-11-28.json`). Both formats are accepted. | ✅ received 28 Nov. Import tested: 16/16 appointments, 3/3 contact messages, 5/5 testimonials; all 19 leads in `sas-all-leads-2026-11-28.csv` matched |
 | Full database (everything, incl. history) | `backend/tools/export-mongo.mjs` with the `MONGO_URL` from the old project's `.env` | ⏳ optional, recommended as an archive |
 | Hostinger website files | hPanel → sashomecares.com → **Files → Backups → Generate new backup**, then download | ⏳ you |
 | Vercel project (old admin) | keep the Vercel project and GitHub repo unchanged for 30 days after go-live | ⏳ you |
@@ -135,7 +135,21 @@ Also check by hand before the DNS switch:
 - [ ] One test booking and one contact form on staging reach email and TeleCRM.
 - [ ] Missing images below are re-uploaded or replaced.
 
-## Missing images (already broken on the live site)
+## Images: status (28 Nov, after your Cloudinary export)
+
+- Services, packages, blogs (covers and inline images), homepage hero, media library: **all self-hosted**. 0 Cloudinary links left after `sas:relink-media`.
+- Website code: the 7 hard-coded images are in `website/public/images/legacy/`. `faqs.png` now uses the repo's own `faqs-image.png`, and the Create-Your-Own-Test banner temporarily uses the original "Lab Test At Home" image. Replace it in `app/create-your-own-test/page.tsx` if you have the real banner.
+- The 13 IV-drip SVG icons were not recoverable, so each drip now shows its category photo (the page's built-in fallback). Add new icons in `app/services/iv-therapy-at-home/iv-drips.data.ts` (`image:`) whenever you have them.
+- 3 packages (full-body-check-up, std-test, women-wellness-package) use Unsplash photos on the live site; those keep working.
+- `/book-an-appointment` was a broken link (404) on the live About page. The link is fixed, and a 301 now sends it to `/book-appointment`.
+
+### Files used for the image step (in the backup zip)
+
+- `media-original/`: your 35 Cloudinary originals
+- `media-rescued/`: images rescued from the live cache + the Pinterest image
+- `media-rescued/manifest.csv`: maps every old image URL to its file (originals first). Use it with `php artisan sas:relink-media media-rescued/manifest.csv --base=<backup folder>`.
+
+## Missing images (historical note: before the Cloudinary export)
 
 You need the original files. Ask the designer, check Cloudinary if the account can be re-enabled, or check an old WordPress backup.
 
