@@ -9,8 +9,6 @@ const apiHost = (() => {
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Trailing slashes are handled in middleware.ts so old WordPress URLs redirect in one hop.
-  skipTrailingSlashRedirect: true,
   images: {
     remotePatterns: [
       {
