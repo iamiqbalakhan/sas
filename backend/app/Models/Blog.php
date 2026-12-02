@@ -23,6 +23,7 @@ class Blog extends Model
             'tags' => 'array',
             'author' => 'array',
             'seo' => 'array',
+            'featured' => 'boolean',
             'published_at' => 'datetime',
             'modified_at' => 'datetime',
         ];

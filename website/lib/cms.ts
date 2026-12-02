@@ -49,6 +49,10 @@ export type SiteSettings = {
   robots: { aiCrawlers: Record<string, boolean>; disallow: string[] };
   llmsEnabled: boolean;
   footerPages: { title: string; href: string }[];
+  /** Admin → Settings → Site settings */
+  contact?: { name?: string; tagline?: string; email?: string; phone?: string; whatsapp?: string; address?: string };
+  analytics?: { googleAnalyticsId?: string; metaPixelId?: string };
+  theme?: { primaryColor?: string; defaultMode?: "light" | "dark" | "system" };
 };
 
 export const FALLBACK_SITE: SiteSettings = {

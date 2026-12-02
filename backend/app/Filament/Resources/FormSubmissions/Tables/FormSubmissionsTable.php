@@ -19,6 +19,10 @@ class FormSubmissionsTable
                 TextColumn::make('created_at')->label('Received')->since('Asia/Dubai')->sortable(),
                 TextColumn::make('type')->badge()->formatStateUsing(fn ($state) => FormSubmission::TYPES[$state] ?? $state),
                 TextColumn::make('name')->searchable()->description(fn ($record) => $record->email),
+                TextColumn::make('data.position')->label('Position')->placeholder('—')
+                    ->visible(fn ($livewire) => ($livewire->tableFilters['type']['value'] ?? null) === 'career'),
+                TextColumn::make('data.experience')->label('Experience')->placeholder('—')
+                    ->visible(fn ($livewire) => ($livewire->tableFilters['type']['value'] ?? null) === 'career'),
                 TextColumn::make('message')->limit(60)->searchable(),
                 TextColumn::make('status')->badge()->color(fn ($state) => $state === 'unread' ? 'danger' : 'gray'),
                 CrmSync::column(),

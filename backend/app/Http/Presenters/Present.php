@@ -121,6 +121,7 @@ class Present
             'categories' => $b->categories ?? [],
             'tags' => $b->tags ?? [],
             'author' => $b->author,
+            'featured' => (bool) $b->featured,
             'status' => $b->status,
             'publishedAt' => self::date($b->published_at),
             'modifiedAt' => self::date($b->modified_at),

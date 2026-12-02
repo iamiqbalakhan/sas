@@ -20,6 +20,10 @@ class FormSubmissionForm
                 TextEntry::make('service')->placeholder('—'),
                 TextEntry::make('email')->copyable()->placeholder('—'),
                 TextEntry::make('phone')->copyable()->placeholder('—'),
+                TextEntry::make('data.position')->label('Position applied for')->placeholder('—')
+                    ->visible(fn ($record) => $record?->type === 'career'),
+                TextEntry::make('data.experience')->label('Experience')->placeholder('—')
+                    ->visible(fn ($record) => $record?->type === 'career'),
                 TextEntry::make('message')->columnSpanFull()->prose()->placeholder('—'),
                 Select::make('status')->options(['unread' => 'Unread', 'read' => 'Read', 'replied' => 'Replied', 'archived' => 'Archived'])->required()->native(false),
             ]),

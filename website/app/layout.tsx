@@ -5,6 +5,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd, { organizationSchema, websiteSchema } from "@/components/seo/JsonLd";
 import { getSite, SITE_URL } from "@/lib/cms";
+import Analytics from "@/components/seo/Analytics";
 
 const fraunces = localFont({
   src: [
@@ -76,6 +77,7 @@ export default async function RootLayout({
         <Navbar />
         <main>{children}</main>
         <Footer pages={site.footerPages} />
+        <Analytics googleAnalyticsId={site.analytics?.googleAnalyticsId} metaPixelId={site.analytics?.metaPixelId} />
       </body>
     </html>
   );
