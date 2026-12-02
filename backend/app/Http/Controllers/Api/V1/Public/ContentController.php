@@ -92,17 +92,21 @@ class ContentController extends Controller
         return $test ? ApiResponse::ok(Present::test($test)) : ApiResponse::fail('Test not found', 404);
     }
 
+    /** Categories that have active tests. Categories switched off in the admin are left out. */
     public function testCategories(): JsonResponse
     {
-        $names = TestCategory::pluck('name', 'slug');
+        $all = TestCategory::all()->keyBy('slug');
 
         $categories = LabTest::active()
             ->whereNotNull('category_slug')->where('category_slug', '!=', '')
             ->selectRaw('category_slug, count(*) as total')
             ->groupBy('category_slug')->get()
+            ->reject(fn ($row) => isset($all[$row->category_slug]) && ! $all[$row->category_slug]->is_active)
             ->map(fn ($row) => [
                 'slug' => $row->category_slug,
-                'name' => $names[$row->category_slug] ?? Str::headline($row->category_slug),
+                'name' => $all[$row->category_slug]->name ?? Str::headline($row->category_slug),
+                'image' => $all[$row->category_slug]->image ?? null,
+                'icon' => $all[$row->category_slug]->icon ?? null,
                 'totalTests' => (int) $row->total,
             ])
             ->sortBy('name')->values();
@@ -113,6 +117,7 @@ class ContentController extends Controller
     public function blogs(Request $request): JsonResponse
     {
         $page = Blog::published()
+            ->when($request->boolean('featured'), fn (Builder $q) => $q->where('featured', true))
             ->when($request->query('category'), fn (Builder $q, $c) => $q->where(fn ($w) => $this->inCategory($w, (string) $c)))
             ->when($this->search($request), fn (Builder $q, string $s) => $this->like($q, ['title', 'excerpt', 'plain_text_content'], $s))
             ->orderByDesc('published_at')->orderByDesc('created_at')

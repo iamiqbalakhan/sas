@@ -89,6 +89,12 @@ class EditHomepage extends Page
                         Toggle::make('isActive')->label('Show')->default(true),
                     ])->itemLabel(fn (array $state) => $state['title'] ?? null)->collapsible()->defaultItems(0),
                 ]),
+                Tab::make('FAQ section')->schema([
+                    TextInput::make('faqEyebrow')->label('Small heading')->placeholder('Frequently Asked Questions'),
+                    TextInput::make('faqTitle')->label('Section title')->placeholder('Everything you need to know about home healthcare.'),
+                    Textarea::make('faqDescription')->label('Intro text')->rows(2),
+                    \Filament\Schemas\Components\Text::make('The questions themselves come from Knowledge base articles marked "Show on homepage".'),
+                ]),
                 Tab::make('Badges')->schema([
                     Repeater::make('badges')->hiddenLabel()->schema([
                         TextInput::make('title')->required(),

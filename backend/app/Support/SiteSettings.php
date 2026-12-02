@@ -64,6 +64,34 @@ class SiteSettings
         ]);
     }
 
+    /**
+     * Public site details the old admin had under Settings → Hospital / Analytics / Theme.
+     * Everything here is safe to publish: it is served on GET /api/v1/public/site. No passwords or API keys.
+     */
+    public static function site(): array
+    {
+        $org = self::seo()['organization'];
+
+        return Setting::group('site', [
+            'contact' => [
+                'name' => $org['name'],
+                'tagline' => 'Doctors, nurses and lab tests at home in Dubai, 24/7',
+                'email' => $org['email'],
+                'phone' => $org['phone'],
+                'whatsapp' => preg_replace('/\D+/', '', (string) config('services.booking.whatsapp_number')) ?: '971547306263',
+                'address' => trim($org['streetAddress'].', '.$org['locality'], ', '),
+            ],
+            'analytics' => [
+                'googleAnalyticsId' => '',
+                'metaPixelId' => '',
+            ],
+            'theme' => [
+                'primaryColor' => '',
+                'defaultMode' => 'light',
+            ],
+        ]);
+    }
+
     public static function ai(): array
     {
         return Setting::group('ai', [

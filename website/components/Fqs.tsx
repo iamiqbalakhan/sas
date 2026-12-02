@@ -5,7 +5,13 @@ import { useEffect, useState } from "react";
 import { ChevronDown, Loader2 } from "lucide-react";
 import faqService, { FAQ } from "@/services/faq.service";
 
-export default function FAQs() {
+type FAQsProps = {
+  eyebrow?: string | null;
+  title?: string | null;
+  description?: string | null;
+};
+
+export default function FAQs({ eyebrow, title, description }: FAQsProps = {}) {
   const [faqs, setFaqs] = useState<FAQ[]>([]);
   const [loading, setLoading] = useState(true);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -67,16 +73,16 @@ export default function FAQs() {
       {/* Right - FAQs */}
       <div>
         <p className="text-sm font-semibold uppercase tracking-wider text-[var(--accent)]">
-          Frequently Asked Questions
+          {eyebrow || "Frequently Asked Questions"}
         </p>
 
         <h2 className="mt-3 font-display text-3xl leading-tight text-[var(--text-primary)] sm:text-4xl lg:text-[42px]">
-          Everything you need to know about home healthcare.
+          {title || "Everything you need to know about home healthcare."}
         </h2>
 
         <p className="mt-5 max-w-2xl leading-relaxed text-[var(--text-body)]">
-          Have questions about our home healthcare services? Find answers to the
-          most common questions below.
+          {description ||
+            "Have questions about our home healthcare services? Find answers to the most common questions below."}
         </p>
 
         <div className="mt-8">

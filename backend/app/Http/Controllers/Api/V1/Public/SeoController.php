@@ -30,6 +30,8 @@ class SeoController extends Controller
 
         return ApiResponse::ok([
             'seo' => SiteSettings::seo(),
+            // Contact details, tagline, analytics IDs and theme from Admin → Settings → Site settings.
+            ...SiteSettings::site(),
             'robots' => [
                 'aiCrawlers' => collect($ai['allowedCrawlers'])->map(fn ($allowed) => (bool) $allowed),
                 'disallow' => array_values($ai['disallowPaths'] ?? []),

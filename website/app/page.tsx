@@ -14,6 +14,8 @@ export const revalidate = 300;
 export default async function Home() {
   // Homepage FAQ as structured data (rich results in Google, cited by AI answers).
   const faqs = (await cmsGet<{ question: string; answer: string }[]>("/faqs")) ?? [];
+  // FAQ section heading, edited in Admin → Homepage → FAQ section.
+  const home = await cmsGet<{ faqEyebrow?: string; faqTitle?: string; faqDescription?: string }>("/website/homepage");
 
   return (
     <>
@@ -24,7 +26,7 @@ export default async function Home() {
       <SecurePayment />
       <WhyUs />
       <Partners />
-      <FAQs />
+      <FAQs eyebrow={home?.faqEyebrow} title={home?.faqTitle} description={home?.faqDescription} />
       <Testimonials />
     </>
   );
