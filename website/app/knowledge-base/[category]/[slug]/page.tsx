@@ -8,9 +8,10 @@ import { buildMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 
-type Params = { params: { category: string; slug: string } };
+type Params = { params: Promise<{ category: string; slug: string }> };
 
-export async function generateMetadata({ params }: Params) {
+export async function generateMetadata(props: Params) {
+  const params = await props.params;
   const a = await getKbArticle(params.category, params.slug);
   if (!a) return { title: "Knowledge Base" };
   return buildMetadata({
@@ -24,7 +25,8 @@ export async function generateMetadata({ params }: Params) {
   });
 }
 
-export default async function KbArticlePage({ params }: Params) {
+export default async function KbArticlePage(props: Params) {
+  const params = await props.params;
   const a = await getKbArticle(params.category, params.slug);
   if (!a || !a.category) notFound();
   const site = await getSite();

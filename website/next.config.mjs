@@ -11,6 +11,8 @@ const apiHost = (() => {
 const nextConfig = {
   // Trailing slashes are handled in middleware.ts so old WordPress URLs redirect in one hop.
   skipTrailingSlashRedirect: true,
+  // Inline the CSS into the HTML so it does not block the first paint (Next 15).
+  experimental: { inlineCss: true },
   // Long cache for files in /public (Next already marks /_next/static as immutable).
   async headers() {
     const longCache = [{ key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" }];
