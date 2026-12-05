@@ -283,3 +283,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .lead-dialog-in { animation: none; }
 }
+
+/* Room for the mobile Call / WhatsApp / Book bar so it never covers the footer. */
+@media (max-width: 767px) {
+  body:has(.mobile-action-bar) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
+}

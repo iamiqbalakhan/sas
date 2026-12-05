@@ -282,7 +282,7 @@ export default function ServiceBookingModal({
       return;
     }
 
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError("Please enter a valid email address.");
       return;
     }
@@ -314,7 +314,7 @@ export default function ServiceBookingModal({
 
         phone: phone.trim(),
 
-        email: email.trim(),
+        email: email.trim() || undefined,
 
         appointmentDate: appointmentDate,
 
@@ -796,14 +796,13 @@ export default function ServiceBookingModal({
                           className={inputClass}
                         />
                       </Field>
-                      <Field label="Email address">
+                      <Field label="Email address (optional)">
                         <input
-                          required
                           type="email"
                           value={email}
                           onChange={(event) => setEmail(event.target.value)}
                           autoComplete="email"
-                          placeholder="Enter your email address"
+                          placeholder="For your booking confirmation"
                           className={inputClass}
                         />
                       </Field>

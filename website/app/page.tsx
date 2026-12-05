@@ -7,7 +7,8 @@ import SecurePayment from "@/components/SecurePayment";
 import FAQs from "@/components/Fqs";
 import AreasWeCover from "@/components/AreasWeCover";
 import JsonLd, { faqSchema } from "@/components/seo/JsonLd";
-import { cmsGet } from "@/lib/cms";
+import { cmsGet, getSite } from "@/lib/cms";
+import { ratingFromSite } from "@/components/leads/GoogleRating";
 import type { HomepageData } from "@/services/homepage.service";
 
 export const revalidate = 300;
@@ -21,10 +22,12 @@ export default async function Home() {
   // FAQ section heading, edited in Admin → Homepage → FAQ section.
   const home = await cmsGet<HomepageData & { faqEyebrow?: string; faqTitle?: string; faqDescription?: string }>("/website/homepage");
 
+  const rating = ratingFromSite(await getSite());
+
   return (
     <>
       {faqs.length > 0 && <JsonLd data={faqSchema(faqs)} />}
-      <Hero initialData={home} />
+      <Hero initialData={home} rating={rating} />
       <Services />
       <AreasWeCover />
       <SecurePayment />

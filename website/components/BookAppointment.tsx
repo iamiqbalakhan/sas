@@ -1,5 +1,6 @@
 "use client";
 
+import GoogleRating, { type RatingInfo } from "@/components/leads/GoogleRating";
 import HomeAddressFields, { useHomeAddress } from "@/components/booking/HomeAddress";
 import formSubmissionService from "@/services/formSubmission.service";
 
@@ -47,7 +48,7 @@ type Slot = {
 };
 
 type Day = {
-  date: number;
+  date: number | string;
 
   weekday: string;
 
@@ -123,6 +124,19 @@ function generateDays(): Day[] {
   }
 
   return days;
+}
+
+/**
+ * Same shape as generateDays() but with no real dates, so the server HTML (built ahead of time)
+ * and the browser's first render match. The real dates and free slots are filled in after load.
+ */
+function placeholderDays(): Day[] {
+  return Array.from({ length: 14 }, (_, i) => ({
+    date: "\u00a0",
+    weekday: "\u00a0",
+    fullDate: new Date(Date.UTC(2000, 0, 1 + i, 12)),
+    slots: RAW_TIMES.map(([start, end]) => ({ label: `${start} - ${end}`, available: true })),
+  }));
 }
 
 function Check({ light }: { light?: boolean }) {
@@ -306,14 +320,13 @@ function ContactFields({
       </div>
 
       <div>
-        <label className={labelClassName}>Email address</label>
+        <label className={labelClassName}>Email address (optional)</label>
         <input
           type="email"
-          required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           autoComplete="email"
-          placeholder="Email address"
+          placeholder="For your booking confirmation"
           className={inputClassName}
         />
       </div>
@@ -651,8 +664,11 @@ function AddOnTests({
 
 /* -------------------------------------------------------------------------- */
 
-export default function BookAppointment() {
-  const week = useMemo(() => generateDays(), []);
+export default function BookAppointment({ rating = null }: { rating?: RatingInfo | null } = {}) {
+  // Dates and free slots depend on the visitor's current time, so build them in the browser
+  // (the page itself is pre-rendered at build time) and refresh every minute.
+  const [week, setWeek] = useState<Day[]>(placeholderDays);
+  const [slotsReady, setSlotsReady] = useState(false);
 
   const [selectedType, setSelectedType] = useState<AppointmentId>("doctor");
 
@@ -676,6 +692,15 @@ export default function BookAppointment() {
   const [loading, setLoading] = useState(false);
 
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    const fresh = generateDays();
+    setWeek(fresh);
+    setActiveDate(fresh[0].fullDate);
+    setSlotsReady(true);
+    const timer = window.setInterval(() => setWeek(generateDays()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -720,12 +745,13 @@ export default function BookAppointment() {
   const hasOpenSlot = activeDay.slots.some((slot) => slot.available);
 
   const canContinue = Boolean(
+    slotsReady &&
     activeSlot &&
+    activeDay.slots.some((slot) => slot.label === activeSlot && slot.available) &&
     hasOpenSlot &&
     name.trim() &&
     phone.trim() &&
-    email.trim() &&
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
+    (!email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) &&
     homeAddress.isComplete,
   );
 
@@ -740,7 +766,7 @@ export default function BookAppointment() {
   async function handleConfirm() {
     if (!canContinue || !activeSlot || loading) return;
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       toast.error("Please enter a valid email address.");
       return;
     }
@@ -760,7 +786,7 @@ export default function BookAppointment() {
         appointment: selectedTypeObj.label,
         name: name.trim(),
         phone: phone.trim(),
-        email: email.trim().toLowerCase(),
+        email: email.trim().toLowerCase() || undefined,
         appointmentDate,
         appointmentTime,
         timezone: "Asia/Dubai",
@@ -835,43 +861,13 @@ export default function BookAppointment() {
 
   return (
     <div className="ba-scope">
-      <style>{`
-
-        @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap');
-
-
-
-        .ba-scope {
-
-          --ba-navy: #142B4C;
-
-          --ba-navy-deep: #0D1D33;
-
-          --ba-ink: #172233;
-
-          --ba-paper: #EEF3F0;
-
-          --ba-sage: #3E7C6B;
-
-          --ba-sage-dark: #2E5F51;
-
-          --ba-gold: #D6A54C;
-
-          --ba-line: #DDE4E0;
-
-          font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-
-        }
-
-
-
-        .ba-scope .ba-display {
-
-          font-family: "Fraunces", ui-serif, Georgia, serif;
-
-        }
-
-      `}</style>
+      {/* dangerouslySetInnerHTML so the server and browser render identical CSS text (no hydration error).
+          Fonts are the site's self-hosted Inter / Fraunces instead of a Google Fonts @import. */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `.ba-scope{--ba-navy:#142B4C;--ba-navy-deep:#0D1D33;--ba-ink:#172233;--ba-paper:#EEF3F0;--ba-sage:#3E7C6B;--ba-sage-dark:#2E5F51;--ba-gold:#D6A54C;--ba-line:#DDE4E0;font-family:var(--font-inter),"Inter",ui-sans-serif,system-ui,sans-serif}.ba-scope .ba-display{font-family:var(--font-fraunces),"Fraunces",ui-serif,Georgia,serif}`,
+        }}
+      />
 
       {submitted ? (
         <div className="flex min-h-[70vh] items-center justify-center bg-[var(--ba-paper)] px-6 py-16">
@@ -1121,6 +1117,7 @@ export default function BookAppointment() {
                   </li>
                 ))}
               </ul>
+              {rating && <GoogleRating rating={rating} dark className="mt-6" />}
             </div>
 
             <div className="mt-8 flex-1 space-y-7">
@@ -1206,6 +1203,7 @@ export default function BookAppointment() {
                       </li>
                     ))}
                   </ul>
+                  {rating && <GoogleRating rating={rating} dark className="mt-6" />}
                 </div>
 
                 <div className="mt-16 flex items-center gap-2">

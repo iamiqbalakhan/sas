@@ -2,6 +2,8 @@ import { buildMetadata } from "@/lib/seo";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BookAppointment from "@/components/BookAppointment";
+import { getSite } from "@/lib/cms";
+import { ratingFromSite } from "@/components/leads/GoogleRating";
 
 export function generateMetadata() {
   return buildMetadata({
@@ -11,10 +13,11 @@ export function generateMetadata() {
   });
 }
 
-export default function BookAppointmentPage() {
+export default async function BookAppointmentPage() {
+  const rating = ratingFromSite(await getSite());
   return (
     <>
-      <BookAppointment />
+      <BookAppointment rating={rating} />
     </>
   );
 }
