@@ -53,6 +53,8 @@ export type SiteSettings = {
   contact?: { name?: string; tagline?: string; email?: string; phone?: string; whatsapp?: string; address?: string };
   analytics?: { googleAnalyticsId?: string; metaPixelId?: string };
   theme?: { primaryColor?: string; defaultMode?: "light" | "dark" | "system" };
+  /** Admin → Settings → Leads & pop-up */
+  leadCapture?: import("@/components/leads/types").LeadCaptureConfig;
 };
 
 export const FALLBACK_SITE: SiteSettings = {

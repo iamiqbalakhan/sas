@@ -7,7 +7,6 @@ import {
   Check,
   CheckCircle2,
   Clock3,
-  Crosshair,
   Home,
   LoaderCircle,
   MapPin,
@@ -20,6 +19,7 @@ import {
 
 import TestService from "@/services/test.service";
 import formSubmissionService from "@/services/formSubmission.service";
+import HomeAddressFields, { useHomeAddress } from "@/components/booking/HomeAddress";
 
 type PackageBookingInfo = {
   id: string;
@@ -38,13 +38,6 @@ type LabTest = {
   shortDescription?: string;
   price: number;
   discountPrice: number;
-};
-
-type BookingLocation = {
-  latitude: number;
-  longitude: number;
-  accuracy: number | null;
-  capturedAt: string;
 };
 
 type Props = {
@@ -78,10 +71,7 @@ export default function PackageBookingCard({ packageData }: Props) {
   const [appointmentDate, setAppointmentDate] = useState("");
   const [appointmentTime, setAppointmentTime] = useState("");
 
-  const [location, setLocation] = useState<BookingLocation | null>(null);
-
-  const [locationLoading, setLocationLoading] = useState(false);
-  const [locationError, setLocationError] = useState("");
+  const homeAddress = useHomeAddress();
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -213,56 +203,6 @@ export default function PackageBookingCard({ packageData }: Props) {
     setSelectedTests((current) => current.filter((test) => test.id !== testId));
   }
 
-  function requestCurrentLocation() {
-    setLocationError("");
-
-    if (!navigator.geolocation) {
-      setLocationError("Location services are not supported by this browser.");
-      return;
-    }
-
-    setLocationLoading(true);
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: Number.isFinite(position.coords.accuracy)
-            ? position.coords.accuracy
-            : null,
-          capturedAt: new Date().toISOString(),
-        });
-
-        setLocationError("");
-        setLocationLoading(false);
-      },
-      (error) => {
-        let message = "Unable to get your current location.";
-
-        if (error.code === 1) {
-          message =
-            "Location permission was denied. Please allow location access and try again.";
-        }
-
-        if (error.code === 2) {
-          message = "Your location could not be determined. Please try again.";
-        }
-
-        if (error.code === 3) {
-          message = "Location request timed out. Please try again.";
-        }
-
-        setLocationError(message);
-        setLocationLoading(false);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0,
-      },
-    );
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -293,8 +233,8 @@ export default function PackageBookingCard({ packageData }: Props) {
       return;
     }
 
-    if (!location) {
-      setError("Please share your current location for home collection.");
+    if (!homeAddress.isComplete) {
+      setError(homeAddress.missingMessage);
       return;
     }
 
@@ -324,13 +264,7 @@ export default function PackageBookingCard({ packageData }: Props) {
           finalPrice: Number(test.discountPrice ?? test.price ?? 0),
         })),
 
-        location: {
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          source: "browser-geolocation",
-          capturedAt: location.capturedAt,
-        },
+        ...homeAddress.payload,
       };
 
       const result =
@@ -362,8 +296,7 @@ export default function PackageBookingCard({ packageData }: Props) {
     setShowTests(false);
     setName("");
     setPhone("");
-    setLocation(null);
-    setLocationError("");
+    homeAddress.reset();
   }
 
   const modal = (
@@ -472,7 +405,7 @@ export default function PackageBookingCard({ packageData }: Props) {
 
                   <div className="mt-4 flex items-center gap-2 border-t border-[var(--ba-line)] pt-4 text-xs text-emerald-800">
                     <MapPin className="h-4 w-4" />
-                    Location captured for home collection
+                    {homeAddress.fullAddress || "Location shared for home collection"}
                   </div>
                 </div>
 
@@ -828,91 +761,14 @@ export default function PackageBookingCard({ packageData }: Props) {
                     </div>
                   </section>
 
-                  <section className="mt-7 border-t border-[var(--ba-line)] pt-7">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-semibold text-[var(--text-primary)]">
-                          Home collection location
-                        </p>
-
-                        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
-                          Share your current location so our team can arrange
-                          collection at the right place.
-                        </p>
-                      </div>
-
-                      <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ba-gold)]" />
-                    </div>
-
-                    {!location ? (
-                      <button
-                        type="button"
-                        onClick={requestCurrentLocation}
-                        disabled={locationLoading}
-                        className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--ba-gold)] bg-[var(--ba-gold)]/5 px-5 py-3 text-sm font-semibold text-[var(--ba-navy-deep)] transition hover:bg-[var(--ba-gold)]/10 disabled:cursor-not-allowed disabled:opacity-60"
-                      >
-                        {locationLoading ? (
-                          <>
-                            <LoaderCircle className="h-4 w-4 animate-spin" />
-                            Detecting your location...
-                          </>
-                        ) : (
-                          <>
-                            <Crosshair className="h-4 w-4" />
-                            Use my current location
-                          </>
-                        )}
-                      </button>
-                    ) : (
-                      <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700">
-                            <Check className="h-4 w-4" />
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-emerald-900">
-                              Location captured
-                            </p>
-
-                            <p className="mt-1 text-xs leading-5 text-emerald-800/75">
-                              Your precise coordinates will be sent securely
-                              with the booking request.
-                            </p>
-
-                            {location.accuracy !== null && (
-                              <p className="mt-2 text-[11px] font-medium text-emerald-800">
-                                Accuracy: approximately{" "}
-                                {Math.round(location.accuracy)}m
-                              </p>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={requestCurrentLocation}
-                              disabled={locationLoading}
-                              className="mt-3 text-xs font-semibold text-emerald-900 underline underline-offset-2"
-                            >
-                              {locationLoading
-                                ? "Updating..."
-                                : "Update location"}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {locationError && (
-                      <div className="mt-3 rounded-xl bg-red-50 p-3 text-xs leading-5 text-red-700">
-                        {locationError}
-                      </div>
-                    )}
-
-                    <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[var(--text-muted)]">
-                      <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
-                      Your location is used to arrange your home collection.
-                    </p>
-                  </section>
+                  <div className="mt-7 border-t border-[var(--ba-line)] pt-7">
+                    <HomeAddressFields
+                      state={homeAddress}
+                      inputClassName={inputClass}
+                      idPrefix="pkg-addr"
+                      title="Home collection address"
+                    />
+                  </div>
 
                   {error && (
                     <div
@@ -955,7 +811,7 @@ export default function PackageBookingCard({ packageData }: Props) {
                 <button
                   type="submit"
                   form="package-booking-form"
-                  disabled={submitting || locationLoading || !location}
+                  disabled={submitting || homeAddress.locationLoading || !homeAddress.isComplete}
                   className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--ba-navy-deep)] px-5 py-4 text-sm font-bold text-white transition hover:bg-[var(--ba-navy)] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {submitting ? (
@@ -1046,7 +902,7 @@ export default function PackageBookingCard({ packageData }: Props) {
           </button>
 
           <p className="mt-4 text-center text-[11px] leading-5 text-[var(--text-muted)]">
-            Add optional tests and share your collection location during
+            Add optional tests and share your collection address during
             booking.
           </p>
         </div>

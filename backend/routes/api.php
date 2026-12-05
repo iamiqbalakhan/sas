@@ -54,5 +54,6 @@ Route::prefix('v1/public')->middleware('throttle:public-read')->group(function (
         Route::post('contact', [SubmissionController::class, 'contact']);
         Route::post('appointments', [SubmissionController::class, 'appointment']);
         Route::post('test-bookings', [SubmissionController::class, 'testBooking']);
+        Route::post('leads', [SubmissionController::class, 'lead']);
     });
 });

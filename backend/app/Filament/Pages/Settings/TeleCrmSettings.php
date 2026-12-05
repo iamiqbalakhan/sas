@@ -128,6 +128,8 @@ class TeleCrmSettings extends SettingsPage
                 TextInput::make('sources.appointment')->label('Appointments'),
                 TextInput::make('sources.test_booking')->label('Lab test bookings'),
                 TextInput::make('sources.contact')->label('Contact form'),
+                TextInput::make('sources.whatsapp')->label('WhatsApp button form'),
+                TextInput::make('sources.popup')->label('Website pop-up'),
             ]),
         ]);
     }

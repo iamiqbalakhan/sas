@@ -273,3 +273,13 @@ body {
     padding: 0.75rem;
   }
 }
+
+/* Lead pop-up / WhatsApp form entrance (transform + opacity only, no layout shift). */
+@keyframes lead-dialog-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.lead-dialog-in { animation: lead-dialog-in 220ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .lead-dialog-in { animation: none; }
+}

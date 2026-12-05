@@ -1,5 +1,6 @@
 "use client";
 
+import HomeAddressFields, { useHomeAddress } from "@/components/booking/HomeAddress";
 import formSubmissionService from "@/services/formSubmission.service";
 
 import { useEffect, useMemo, useState } from "react";
@@ -29,13 +30,6 @@ type LabTest = {
   shortDescription?: string;
   price: number;
   discountPrice: number;
-};
-
-type BookingLocation = {
-  latitude: number;
-  longitude: number;
-  accuracy: number | null;
-  capturedAt: string;
 };
 
 const BENEFITS = [
@@ -233,9 +227,6 @@ interface ContactFieldsProps {
 
   setEmail: React.Dispatch<React.SetStateAction<string>>;
 
-  address: string;
-
-  setAddress: React.Dispatch<React.SetStateAction<string>>;
 }
 
 function ContactFields({
@@ -256,10 +247,6 @@ function ContactFields({
   email,
 
   setEmail,
-
-  address,
-
-  setAddress,
 }: ContactFieldsProps) {
   const inputClassName = `w-full rounded-lg border bg-transparent px-3 py-2.5 text-sm outline-none transition focus:border-[var(--ba-sage)] ${
     light
@@ -331,18 +318,6 @@ function ContactFields({
         />
       </div>
 
-      <div>
-        <label className={labelClassName}>Address</label>
-
-        <input
-          type="text"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          placeholder="Address"
-          autoComplete="street-address"
-          className={inputClassName}
-        />
-      </div>
     </div>
   );
 }
@@ -670,74 +645,6 @@ function AddOnTests({
   );
 }
 
-function LocationAccess({
-  location,
-  loading,
-  error,
-  onRequest,
-  light = false,
-}: {
-  location: BookingLocation | null;
-  loading: boolean;
-  error: string;
-  onRequest: () => void;
-  light?: boolean;
-}) {
-  const labelClass = light ? "text-white/60" : "text-[var(--ba-ink)]/60";
-  return (
-    <section className="space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold">Home visit location</h3>
-        <p className={`mt-1 text-xs ${labelClass}`}>
-          Share your current location so our care team can coordinate your
-          visit.
-        </p>
-      </div>
-      {location ? (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
-          <p className="text-sm font-semibold text-emerald-700">
-            Location captured
-          </p>
-          <p className={`mt-1 text-xs ${labelClass}`}>
-            Latitude: {location.latitude.toFixed(6)}, Longitude:{" "}
-            {location.longitude.toFixed(6)}
-          </p>
-          {location.accuracy !== null && (
-            <p className={`mt-1 text-xs ${labelClass}`}>
-              Accuracy approximately {Math.round(location.accuracy)} m
-            </p>
-          )}
-          <button
-            type="button"
-            onClick={onRequest}
-            className="mt-3 text-xs font-semibold underline"
-          >
-            Update location
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={onRequest}
-          disabled={loading}
-          className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 py-3 text-sm font-semibold disabled:opacity-50 ${light ? "border-white/25 text-white" : "border-[var(--ba-line)] text-[var(--ba-ink)]"}`}
-        >
-          {loading ? "Detecting location..." : "Use my current location"}
-        </button>
-      )}
-      {error && (
-        <p role="alert" className="text-xs text-red-500">
-          {error}
-        </p>
-      )}
-      <p className={`text-xs ${labelClass}`}>
-        Location access is used to coordinate your home visit. Your browser will
-        ask for permission.
-      </p>
-    </section>
-  );
-}
-
 /* -------------------------------------------------------------------------- */
 
 /* Main Component                                                             */
@@ -753,10 +660,7 @@ export default function BookAppointment() {
 
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [address, setAddress] = useState("");
-  const [location, setLocation] = useState<BookingLocation | null>(null);
-  const [locationLoading, setLocationLoading] = useState(false);
-  const [locationError, setLocationError] = useState("");
+  const homeAddress = useHomeAddress();
   const [tests, setTests] = useState<LabTest[]>([]);
   const [selectedTests, setSelectedTests] = useState<LabTest[]>([]);
   const [testSearch, setTestSearch] = useState("");
@@ -800,41 +704,6 @@ export default function BookAppointment() {
     };
   }, []);
 
-  function requestLocation() {
-    setLocationError("");
-    if (!navigator.geolocation) {
-      setLocationError("Your browser does not support location services.");
-      return;
-    }
-    setLocationLoading(true);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: Number.isFinite(position.coords.accuracy)
-            ? position.coords.accuracy
-            : null,
-          capturedAt: new Date().toISOString(),
-        });
-        setLocationLoading(false);
-      },
-      (geoError) => {
-        setLocationError(
-          geoError.code === 1
-            ? "Location permission was denied. Allow location access and try again."
-            : geoError.code === 2
-              ? "We could not determine your location. Please try again."
-              : geoError.code === 3
-                ? "Location request timed out. Please try again."
-                : "Unable to get your current location.",
-        );
-        setLocationLoading(false);
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    );
-  }
-
   const activeDay = useMemo(
     () =>
       week.find(
@@ -857,8 +726,7 @@ export default function BookAppointment() {
     phone.trim() &&
     email.trim() &&
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
-    address.trim() &&
-    location,
+    homeAddress.isComplete,
   );
 
   function pickDate(date: Date) {
@@ -870,7 +738,7 @@ export default function BookAppointment() {
   }
 
   async function handleConfirm() {
-    if (!canContinue || !activeSlot || !location || loading) return;
+    if (!canContinue || !activeSlot || loading) return;
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       toast.error("Please enter a valid email address.");
@@ -904,13 +772,7 @@ export default function BookAppointment() {
           discountPrice: Number(test.discountPrice ?? test.price ?? 0),
           finalPrice: Number(test.discountPrice ?? test.price ?? 0),
         })),
-        location: {
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          source: "browser-geolocation",
-          capturedAt: location.capturedAt,
-        },
+        ...homeAddress.payload,
       });
 
       if (!response.success)
@@ -947,10 +809,6 @@ export default function BookAppointment() {
     email,
 
     setEmail,
-
-    address,
-
-    setAddress,
   };
 
   const datePickerProps = {
@@ -1276,12 +1134,12 @@ export default function BookAppointment() {
                 loading={testsLoading}
                 error={testsError}
               />
-              <LocationAccess
-                location={location}
-                loading={locationLoading}
-                error={locationError}
-                onRequest={requestLocation}
-                light
+              <HomeAddressFields
+                state={homeAddress}
+                dark
+                idPrefix="ba-addr-m"
+                labelClassName="mb-1 block text-xs font-medium text-white/55"
+                inputClassName="w-full rounded-lg border border-white/25 bg-transparent px-3 py-2.5 text-sm text-white outline-none transition placeholder:text-white/35 focus:border-[var(--ba-sage)]"
               />
 
               <DatePicker {...datePickerProps} light />
@@ -1373,11 +1231,11 @@ export default function BookAppointment() {
                     loading={testsLoading}
                     error={testsError}
                   />
-                  <LocationAccess
-                    location={location}
-                    loading={locationLoading}
-                    error={locationError}
-                    onRequest={requestLocation}
+                  <HomeAddressFields
+                    state={homeAddress}
+                    idPrefix="ba-addr-d"
+                    labelClassName="mb-1 block text-xs font-medium text-[var(--ba-ink)]/60"
+                    inputClassName="w-full rounded-lg border border-[var(--ba-line)] bg-transparent px-3 py-2.5 text-sm text-[var(--ba-ink)] outline-none transition placeholder:text-[var(--ba-ink)]/35 focus:border-[var(--ba-sage)]"
                   />
 
                   <DatePicker {...datePickerProps} />

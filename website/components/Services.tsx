@@ -120,6 +120,7 @@ function ServiceCard({ service }: { service: Service }) {
 
           <a
             href="https://wa.me/971547306263"
+            data-wa-service={service?.title}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={`Contact about ${service?.title} on WhatsApp`}

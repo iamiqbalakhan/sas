@@ -60,6 +60,55 @@ class SubmissionController extends Controller
         return ApiResponse::ok(['id' => $submission->id], null, 'Your message has been submitted successfully', 201);
     }
 
+    /**
+     * Quick lead: name + phone from the WhatsApp micro-form or the timed pop-up.
+     * Saved as a form submission (type "whatsapp" or "popup") and sent to TeleCRM like the contact form.
+     */
+    public function lead(Request $request): JsonResponse
+    {
+        // The website may send JSON as text/plain (no CORS preflight, works with fetch keepalive).
+        if (! $request->isJson() && ($raw = json_decode($request->getContent(), true)) && is_array($raw)) {
+            $request->merge($raw);
+        }
+
+        $data = $this->validate($request, [
+            'name' => 'required|string|min:2|max:120',
+            'phone' => ['required', 'string', 'max:40', 'regex:/^[+\d][\d\s()-]{6,}$/'],
+            'source' => 'required|in:'.implode(',', FormSubmission::QUICK_LEAD_TYPES),
+            'service' => 'nullable|string|max:160',
+            'message' => 'nullable|string|max:1000',
+            'page' => 'nullable|string|max:500',
+            'utm' => 'nullable|array',
+            'utm.*' => 'nullable|string|max:200',
+        ], [
+            'name.required' => 'Please enter your name',
+            'name.min' => 'Please enter your name',
+            'phone.required' => 'Please enter your phone number',
+            'phone.regex' => 'Please enter a valid phone number',
+            'source.*' => 'Invalid lead source',
+        ]);
+
+        if ($this->isBot($request)) {
+            return ApiResponse::ok(['id' => (string) str()->uuid()], null, 'Thank you! Our care team will contact you shortly.', 201);
+        }
+
+        $utm = collect($data['utm'] ?? [])->only(['source', 'medium', 'campaign', 'term', 'content', 'gclid', 'fbclid'])->filter()->all();
+
+        $submission = FormSubmission::create([
+            'type' => $data['source'],
+            'name' => trim($data['name']),
+            'phone' => trim($data['phone']),
+            'service' => filled($data['service'] ?? null) ? trim($data['service']) : null,
+            'message' => filled($data['message'] ?? null) ? trim($data['message']) : null,
+            'data' => array_filter(['page' => $data['page'] ?? null, 'utm' => $utm ?: null]),
+            'status' => 'unread',
+        ]);
+
+        dispatch(fn () => app(\App\Services\TeleCrm::class)->sync($submission))->afterResponse();
+
+        return ApiResponse::ok(['id' => $submission->id], null, 'Thank you! Our care team will contact you shortly.', 201);
+    }
+
     public function appointment(Request $request): JsonResponse
     {
         $request->merge([
@@ -137,7 +186,7 @@ class SubmissionController extends Controller
             'customer_name' => trim($data['name']),
             'customer_phone' => trim($data['phone']),
             'customer_email' => strtolower(trim($data['email'])),
-            'address' => $data['address'] ?? null,
+            'address' => filled($data['address'] ?? null) ? trim($data['address']) : null,
             'appointment_date' => $data['appointmentDate'],
             'appointment_time' => $data['appointmentTime'],
             'timezone' => self::TZ,
@@ -180,6 +229,7 @@ class SubmissionController extends Controller
             'appointmentTime' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'tests' => 'required|array|min:1|max:100',
             'tests.*.id' => 'required',
+            'address' => 'nullable|string|max:500',
             ...$this->locationRules(),
         ], [
             'name.required' => 'Full name is required',
@@ -215,6 +265,7 @@ class SubmissionController extends Controller
             'customer_email' => isset($data['email']) ? strtolower(trim($data['email'])) : null,
             'appointment_date' => $data['appointmentDate'] ?? null,
             'appointment_time' => $data['appointmentTime'] ?? null,
+            'address' => filled($data['address'] ?? null) ? trim($data['address']) : null,
             'tests' => $lines,
             'pricing' => ['subtotal' => $subtotal, 'savings' => $subtotal - $total, 'total' => $total, 'currency' => 'AED'],
             'location' => $this->location($data),

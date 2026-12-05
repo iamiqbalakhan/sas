@@ -102,6 +102,7 @@ export interface CreateTestBookingSubmissionPayload {
     appointmentDate: string;
     appointmentTime: string;
     tests: TestBookingTest[];
+    address?: string;
     location?: TestBookingLocation | null;
 }
 
@@ -113,6 +114,17 @@ export interface CreateTestBookingSubmissionResponse {
         id: string;
         status: string;
     };
+}
+
+export interface CreateQuickLeadPayload {
+    name: string;
+    phone: string;
+    source: "whatsapp" | "popup";
+    service?: string;
+    message?: string;
+    page?: string;
+    utm?: Record<string, string>;
+    website?: string;
 }
 
 class FormSubmissionService {

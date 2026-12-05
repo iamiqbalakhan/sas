@@ -46,6 +46,7 @@ class TestBookingForm
                     TextInput::make('customer_name')->label('Name')->required(),
                     TextInput::make('customer_phone')->label('Phone')->tel()->required()->suffixAction(Contact::whatsapp('customer_phone')),
                     TextInput::make('customer_email')->label('Email')->email(),
+                    Textarea::make('address')->label('Address')->rows(2),
                     TextEntry::make('location')->label('Location')
                         ->state(fn ($record) => Contact::mapLink($record?->location))->html()->placeholder('Not shared'),
                 ]),

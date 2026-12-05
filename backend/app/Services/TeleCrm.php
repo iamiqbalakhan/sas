@@ -90,10 +90,11 @@ class TeleCrm
                 $lead->package['title'] ?? $lead->appointment, $this->appointmentNote($lead)],
             $lead instanceof TestBooking => ['test_booking', $lead->customer_name, $lead->customer_phone, $lead->customer_email,
                 'Lab tests at home', $this->testBookingNote($lead)],
-            default => ['contact', $lead->name, $lead->phone, $lead->email, $lead->service, $this->contactNote($lead)],
+            default => [in_array($lead->type, FormSubmission::QUICK_LEAD_TYPES, true) ? $lead->type : 'contact',
+                $lead->name, $lead->phone, $lead->email, $lead->service, $this->contactNote($lead)],
         };
 
-        $source = $this->config['sources'][$type] ?? 'Website';
+        $source = ($this->config['sources'][$type] ?? null) ?: ($this->config['sources']['contact'] ?? 'Website');
 
         return [
             'fields' => $this->fields($name, $phone, $email, $source, $service),
@@ -168,12 +169,29 @@ class TeleCrm
         }
         $lines[] = 'Total: AED '.($b->pricing['total'] ?? 0);
 
+        if ($b->address) {
+            $lines[] = 'Address: '.$b->address;
+        }
+
         return implode("\n", array_merge($lines, $this->locationLine($b->location)));
     }
 
     private function contactNote(FormSubmission $f): string
     {
-        return implode("\n", array_filter(["Website contact form ({$f->id})", $f->service ? "Service: {$f->service}" : null, $f->message ? "Message: {$f->message}" : null]));
+        $label = match ($f->type) {
+            'whatsapp' => 'Website WhatsApp chat request',
+            'popup' => 'Website pop-up lead',
+            default => 'Website contact form',
+        };
+        $utm = collect($f->data['utm'] ?? [])->map(fn ($v, $k) => "{$k}={$v}")->implode(', ');
+
+        return implode("\n", array_filter([
+            "{$label} ({$f->id})",
+            $f->service ? "Service: {$f->service}" : null,
+            $f->message ? "Message: {$f->message}" : null,
+            ! empty($f->data['page']) ? 'Page: '.$f->data['page'] : null,
+            $utm !== '' ? "Campaign: {$utm}" : null,
+        ]));
     }
 
     private function locationLine(?array $loc): array
