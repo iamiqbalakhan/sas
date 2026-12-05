@@ -19,6 +19,7 @@ class ListTestBookings extends ListRecords
                 'Name' => 'customer_name',
                 'Phone' => 'customer_phone',
                 'Email' => 'customer_email',
+                'Address' => 'address',
                 'Date' => fn ($r) => $r->appointment_date?->format('Y-m-d'),
                 'Time' => 'appointment_time',
                 'Tests' => 'tests',

@@ -7,6 +7,7 @@ import JsonLd, { organizationSchema, websiteSchema } from "@/components/seo/Json
 import { cmsGet, getSite, SITE_URL } from "@/lib/cms";
 import Analytics from "@/components/seo/Analytics";
 import WebMcpTools from "@/components/seo/WebMcpTools";
+import LeadCapture from "@/components/leads/LeadCapture";
 
 const fraunces = localFont({
   src: [
@@ -92,6 +93,11 @@ export default async function RootLayout({
             hours: site.seo.organization.openingHours,
             areas: site.seo.organization.areaServed,
           }}
+        />
+        <LeadCapture
+          config={site.leadCapture}
+          whatsappNumber={(site.contact?.whatsapp || "971547306263").replace(/\D/g, "")}
+          services={services.map((s) => s.title).filter(Boolean)}
         />
         <Analytics googleAnalyticsId={site.analytics?.googleAnalyticsId} metaPixelId={site.analytics?.metaPixelId} />
       </body>

@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ClipboardList, X, ShieldCheck } from "lucide-react";
 import formSubmissionService from "@/services/formSubmission.service";
+import HomeAddressFields, { useHomeAddress } from "@/components/booking/HomeAddress";
 
 type Test = {
   id: string;
@@ -43,40 +44,7 @@ export default function TestCartDrawer({
     appointmentTime: "",
   });
 
-  const getLocation = (): Promise<{
-    latitude: number;
-    longitude: number;
-    accuracy: number | null;
-    source: string;
-    capturedAt: string;
-  } | null> => {
-    return new Promise((resolve) => {
-      if (!navigator.geolocation) {
-        resolve(null);
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          resolve({
-            latitude: position.coords.latitude,
-            longitude: position.coords.longitude,
-            accuracy: position.coords.accuracy ?? null,
-            source: "browser-geolocation",
-            capturedAt: new Date().toISOString(),
-          });
-        },
-        () => {
-          resolve(null);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0,
-        },
-      );
-    });
-  };
+  const homeAddress = useHomeAddress();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,10 +66,13 @@ export default function TestCartDrawer({
       return;
     }
 
+    if (!homeAddress.isComplete) {
+      setError(homeAddress.missingMessage);
+      return;
+    }
+
     try {
       setSubmitting(true);
-
-      const location = await getLocation();
 
       const response = await formSubmissionService.createTestBookingSubmission({
         name: form.name.trim(),
@@ -112,7 +83,7 @@ export default function TestCartDrawer({
         tests: selectedTests.map((test) => ({
           id: test.id,
         })),
-        location,
+        ...homeAddress.payload,
       });
 
       if (response.success) {
@@ -294,7 +265,7 @@ export default function TestCartDrawer({
       {/* BOOKING MODAL */}
       {bookingOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl">
+          <div className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-[var(--ba-line)] px-6 py-5">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-[var(--text-muted)]">
@@ -481,6 +452,14 @@ export default function TestCartDrawer({
                       <option value="19:00">07:00 PM</option>
                     </select>
                   </div>
+
+                  <HomeAddressFields
+                    state={homeAddress}
+                    idPrefix="lab-addr"
+                    title="Sample collection address"
+                    labelClassName="mb-1.5 block text-sm font-medium text-[var(--ba-navy)]"
+                    inputClassName="h-11 w-full rounded-lg border border-[var(--ba-line)] bg-white px-4 text-sm outline-none focus:border-[var(--ba-gold)] focus:ring-2 focus:ring-[var(--ba-gold)]/15"
+                  />
                 </div>
 
                 {error && (

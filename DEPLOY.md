@@ -280,3 +280,14 @@ These work with no extra setup after deploy:
 WebMCP tools (`get_contact_info`, `list_services`, `open_booking_page`) are registered in the browser on every page, and the contact form is a WebMCP form tool (`send_contact_message`). The visitor still presses Send.
 
 Optional env var: `INTERNAL_SITE_ORIGIN` (for example `http://127.0.0.1:3000`). The Markdown copy reads the page's own HTML. By default it uses the address the request came in on; set this only if that address is not reachable from the server.
+
+## Lead capture (WhatsApp form, timed pop-up, typed address)
+
+Added 2026-12-05. Needs the backend update **and** a new website zip.
+
+- Backend: deploy as in "Updating later". `php artisan migrate --force` adds the `address` column to `test_bookings`. Then run `php artisan optimize` so the new admin page and the `POST /api/v1/public/leads` route are picked up.
+- Admin → Settings → **Leads & pop-up**: turn the pop-up on or off, set the times (default 10, 30, 50 seconds), the text, the pages it should not appear on, and the WhatsApp form text. The website picks up changes within about 5 minutes.
+- Admin → Settings → TeleCRM → Lead source values: two new values, "WhatsApp button form" and "Website pop-up".
+- Leads land in Admin → Form submissions with type "WhatsApp click" or "Website pop-up", and go to TeleCRM like the contact form.
+- How the pop-up behaves: it appears at each time (time on the site during this visit, across pages). If the visitor closes it, it comes back at the next time. After the last time it stays hidden for the "snooze" days. Once someone sends either form, they never see the pop-up again and WhatsApp buttons open directly. It waits if the visitor is typing in a form or another window is open.
+- Booking forms (book-appointment, service, package and lab-test bookings) now accept a typed address (area, building, flat/villa), the current location, or both.

@@ -92,6 +92,66 @@ class SiteSettings
         ]);
     }
 
+    /**
+     * WhatsApp micro-form and the timed lead pop-up (Admin → Settings → Leads & pop-up).
+     * Public: served on GET /api/v1/public/site as "leadCapture".
+     */
+    public static function leads(): array
+    {
+        return Setting::group('leads', [
+            'whatsapp' => [
+                'formEnabled' => true,
+                'allowSkip' => false,
+                'title' => 'Chat with our care team',
+                'text' => 'Share your name and number so a nurse can call you back if the chat drops.',
+                'message' => 'Hi SAS Homecares, I am {name}. I would like help with {service}.',
+            ],
+            'popup' => [
+                'enabled' => true,
+                'delays' => '10, 30, 50',
+                'title' => 'Need a doctor or nurse at home?',
+                'text' => 'Leave your number and our care team will call you back within minutes, 24/7.',
+                'buttonText' => 'Call me back',
+                'successText' => 'Thank you! Our care team will call you shortly.',
+                'askService' => true,
+                'snoozeDays' => 3,
+                'hidePaths' => "/book-appointment\n/contact",
+                'showOnMobile' => true,
+            ],
+        ]);
+    }
+
+    /** The lead-capture settings as the website needs them (delays parsed, paths split). */
+    public static function leadCapture(): array
+    {
+        $l = self::leads();
+        $p = $l['popup'];
+        $delays = collect(preg_split('/[^\d]+/', (string) $p['delays']))->filter(fn ($v) => $v !== '')
+            ->map(fn ($v) => max(3, min(600, (int) $v)))->unique()->sort()->take(5)->values()->all();
+
+        return [
+            'whatsapp' => [
+                'formEnabled' => (bool) $l['whatsapp']['formEnabled'],
+                'allowSkip' => (bool) $l['whatsapp']['allowSkip'],
+                'title' => (string) $l['whatsapp']['title'],
+                'text' => (string) $l['whatsapp']['text'],
+                'message' => (string) $l['whatsapp']['message'],
+            ],
+            'popup' => [
+                'enabled' => (bool) $p['enabled'] && $delays !== [],
+                'delays' => $delays,
+                'title' => (string) $p['title'],
+                'text' => (string) $p['text'],
+                'buttonText' => (string) ($p['buttonText'] ?: 'Call me back'),
+                'successText' => (string) $p['successText'],
+                'askService' => (bool) $p['askService'],
+                'snoozeDays' => max(0, min(90, (int) $p['snoozeDays'])),
+                'hidePaths' => collect(preg_split('/[\r\n,]+/', (string) $p['hidePaths']))->map(fn ($v) => trim($v))->filter()->values()->all(),
+                'showOnMobile' => (bool) $p['showOnMobile'],
+            ],
+        ];
+    }
+
     public static function ai(): array
     {
         return Setting::group('ai', [
@@ -121,7 +181,8 @@ class SiteSettings
             'countryCode' => '971',
             'phoneFormat' => 'plus', // plus => +971501234567, digits => 971501234567
             'fields' => ['name' => 'name', 'phone' => 'phone', 'email' => 'email', 'source' => '', 'service' => ''],
-            'sources' => ['contact' => 'Website - Contact form', 'appointment' => 'Website - Appointment', 'test_booking' => 'Website - Lab test booking'],
+            'sources' => ['contact' => 'Website - Contact form', 'appointment' => 'Website - Appointment', 'test_booking' => 'Website - Lab test booking',
+                'whatsapp' => 'Website - WhatsApp', 'popup' => 'Website - Pop-up'],
         ]);
 
         // Server .env wins if set (keeps the token out of the database if you prefer).

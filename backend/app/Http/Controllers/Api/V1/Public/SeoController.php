@@ -32,6 +32,8 @@ class SeoController extends Controller
             'seo' => SiteSettings::seo(),
             // Contact details, tagline, analytics IDs and theme from Admin → Settings → Site settings.
             ...SiteSettings::site(),
+            // WhatsApp micro-form and timed pop-up from Admin → Settings → Leads & pop-up.
+            'leadCapture' => SiteSettings::leadCapture(),
             'robots' => [
                 'aiCrawlers' => collect($ai['allowedCrawlers'])->map(fn ($allowed) => (bool) $allowed),
                 'disallow' => array_values($ai['disallowPaths'] ?? []),

@@ -14,7 +14,12 @@ class FormSubmission extends Model
         'booking' => 'Booking',
         'career' => 'Career',
         'newsletter' => 'Newsletter',
+        'whatsapp' => 'WhatsApp click',
+        'popup' => 'Website pop-up',
     ];
+
+    /** Short name + phone leads posted to POST /api/v1/public/leads. */
+    public const QUICK_LEAD_TYPES = ['whatsapp', 'popup'];
 
     protected $guarded = [];
 

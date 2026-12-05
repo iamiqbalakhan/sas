@@ -7,20 +7,19 @@ import {
   Check,
   CheckCircle2,
   Clock3,
-  Crosshair,
   Droplets,
   Home,
   LoaderCircle,
   MapPin,
   Plus,
   Search,
-  ShieldCheck,
   TestTube2,
   X,
 } from "lucide-react";
 
 import TestService from "@/services/test.service";
 import formSubmissionService from "@/services/formSubmission.service";
+import HomeAddressFields, { useHomeAddress } from "@/components/booking/HomeAddress";
 
 export type ServiceBookingOption = {
   id: string;
@@ -40,13 +39,6 @@ type LabTest = {
   shortDescription?: string;
   price: number;
   discountPrice: number;
-};
-
-type BookingLocation = {
-  latitude: number;
-  longitude: number;
-  accuracy: number | null;
-  capturedAt: string;
 };
 
 type Props = {
@@ -97,9 +89,7 @@ export default function ServiceBookingModal({
   const [email, setEmail] = useState("");
   const [appointmentDate, setAppointmentDate] = useState("");
   const [appointmentTime, setAppointmentTime] = useState("");
-  const [location, setLocation] = useState<BookingLocation | null>(null);
-  const [locationLoading, setLocationLoading] = useState(false);
-  const [locationError, setLocationError] = useState("");
+  const homeAddress = useHomeAddress();
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -272,54 +262,6 @@ export default function ServiceBookingModal({
     setSelectedTests((current) => current.filter((test) => test.id !== testId));
   }
 
-  function requestLocation() {
-    setLocationError("");
-
-    if (!navigator.geolocation) {
-      setLocationError("Your browser does not support location services.");
-      return;
-    }
-
-    setLocationLoading(true);
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: Number.isFinite(position.coords.accuracy)
-            ? position.coords.accuracy
-            : null,
-          capturedAt: new Date().toISOString(),
-        });
-
-        setLocationLoading(false);
-      },
-      (geoError) => {
-        if (geoError.code === 1) {
-          setLocationError(
-            "Location permission was denied. Please allow location access and try again.",
-          );
-        } else if (geoError.code === 2) {
-          setLocationError(
-            "We could not determine your location. Please try again.",
-          );
-        } else if (geoError.code === 3) {
-          setLocationError("Location request timed out. Please try again.");
-        } else {
-          setLocationError("Unable to get your current location.");
-        }
-
-        setLocationLoading(false);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0,
-      },
-    );
-  }
-
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -355,8 +297,8 @@ export default function ServiceBookingModal({
       return;
     }
 
-    if (!location) {
-      setError("Please share your current location for the home visit.");
+    if (!homeAddress.isComplete) {
+      setError(homeAddress.missingMessage);
       return;
     }
 
@@ -394,13 +336,7 @@ export default function ServiceBookingModal({
           finalPrice: Number(test.discountPrice ?? test.price ?? 0),
         })),
 
-        location: {
-          latitude: location.latitude,
-          longitude: location.longitude,
-          accuracy: location.accuracy,
-          source: "browser-geolocation",
-          capturedAt: location.capturedAt,
-        },
+        ...homeAddress.payload,
       };
 
       const result =
@@ -431,8 +367,7 @@ export default function ServiceBookingModal({
     setSearch("");
     setName("");
     setPhone("");
-    setLocation(null);
-    setLocationError("");
+    homeAddress.reset();
     setError("");
     setSubmitted(false);
   }
@@ -558,7 +493,7 @@ export default function ServiceBookingModal({
 
                   <div className="mt-4 flex items-center gap-2 border-t border-[var(--ba-line)] pt-4 text-xs text-emerald-800">
                     <MapPin className="h-4 w-4" />
-                    Home visit location captured
+                    {homeAddress.fullAddress || "Home visit location shared"}
                   </div>
                 </div>
 
@@ -917,87 +852,13 @@ export default function ServiceBookingModal({
                     </div>
                   </section>
 
-                  <section className="mt-7 border-t border-[var(--ba-line)] pt-7">
-                    <div className="flex items-start justify-between gap-4">
-                      <div>
-                        <p className="text-sm font-semibold">
-                          Home visit location
-                        </p>
-
-                        <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">
-                          Share your current location for the home visit.
-                        </p>
-                      </div>
-
-                      <MapPin className="h-5 w-5 shrink-0 text-[var(--ba-gold)]" />
-                    </div>
-
-                    {!location ? (
-                      <button
-                        type="button"
-                        onClick={requestLocation}
-                        disabled={locationLoading}
-                        className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[var(--ba-gold)] bg-[var(--ba-gold)]/5 px-5 py-3 text-sm font-semibold text-[var(--ba-navy-deep)] transition hover:bg-[var(--ba-gold)]/10 disabled:opacity-60"
-                      >
-                        {locationLoading ? (
-                          <>
-                            <LoaderCircle className="h-4 w-4 animate-spin" />
-                            Detecting location...
-                          </>
-                        ) : (
-                          <>
-                            <Crosshair className="h-4 w-4" />
-                            Use my current location
-                          </>
-                        )}
-                      </button>
-                    ) : (
-                      <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
-                        <div className="flex items-start gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-emerald-700">
-                            <Check className="h-4 w-4" />
-                          </div>
-
-                          <div className="min-w-0 flex-1">
-                            <p className="text-sm font-semibold text-emerald-900">
-                              Location captured
-                            </p>
-
-                            <p className="mt-1 text-xs leading-5 text-emerald-800/75">
-                              Your exact coordinates will be attached to this
-                              booking request.
-                            </p>
-
-                            {location.accuracy !== null && (
-                              <p className="mt-2 text-[11px] font-medium text-emerald-800">
-                                Accuracy approximately{" "}
-                                {Math.round(location.accuracy)}m
-                              </p>
-                            )}
-
-                            <button
-                              type="button"
-                              onClick={requestLocation}
-                              className="mt-3 text-xs font-semibold text-emerald-900 underline underline-offset-2"
-                            >
-                              Update location
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {locationError && (
-                      <div className="mt-3 rounded-xl bg-red-50 p-3 text-xs leading-5 text-red-700">
-                        {locationError}
-                      </div>
-                    )}
-
-                    <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[var(--text-muted)]">
-                      <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700" />
-                      Location is used to coordinate your home healthcare visit.
-                    </p>
-                  </section>
+                  <div className="mt-7 border-t border-[var(--ba-line)] pt-7">
+                    <HomeAddressFields
+                      state={homeAddress}
+                      inputClassName={inputClass}
+                      idPrefix="svc-addr"
+                    />
+                  </div>
 
                   {error && (
                     <div
@@ -1042,9 +903,9 @@ export default function ServiceBookingModal({
                   form="service-booking-form"
                   disabled={
                     submitting ||
-                    locationLoading ||
+                    homeAddress.locationLoading ||
                     (requiresOption && !selectedOption) ||
-                    !location
+                    !homeAddress.isComplete
                   }
                   className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-[var(--ba-navy-deep)] px-5 py-4 text-sm font-bold text-white transition hover:bg-[var(--ba-navy)] disabled:cursor-not-allowed disabled:opacity-50"
                 >

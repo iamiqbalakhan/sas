@@ -24,6 +24,11 @@ class FormSubmissionForm
                     ->visible(fn ($record) => $record?->type === 'career'),
                 TextEntry::make('data.experience')->label('Experience')->placeholder('—')
                     ->visible(fn ($record) => $record?->type === 'career'),
+                TextEntry::make('data.page')->label('Page')->placeholder('—')
+                    ->visible(fn ($record) => in_array($record?->type, FormSubmission::QUICK_LEAD_TYPES, true)),
+                TextEntry::make('utm')->label('Campaign (UTM)')->placeholder('—')
+                    ->state(fn ($record) => collect($record?->data['utm'] ?? [])->map(fn ($v, $k) => "{$k}: {$v}")->implode(', ') ?: null)
+                    ->visible(fn ($record) => in_array($record?->type, FormSubmission::QUICK_LEAD_TYPES, true)),
                 TextEntry::make('message')->columnSpanFull()->prose()->placeholder('—'),
                 Select::make('status')->options(['unread' => 'Unread', 'read' => 'Read', 'replied' => 'Replied', 'archived' => 'Archived'])->required()->native(false),
             ]),
