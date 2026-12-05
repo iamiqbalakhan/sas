@@ -22,6 +22,7 @@ import ServiceBookingModal, {
   ServiceBookingOption,
 } from "@/components/services/ServiceBookingModal";
 import ServiceBookingTrigger from "@/components/services/ServiceBookingTrigger";
+import GoogleRating, { ratingFromSite } from "@/components/leads/GoogleRating";
 import packagesService, { Package } from "@/services/packages.service";
 import { FaWhatsapp } from "react-icons/fa6";
 import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
@@ -188,6 +189,7 @@ export default async function ServicePage({
                   Talk to our team
                 </Link>
               </div>
+              <GoogleRating rating={ratingFromSite(site)} dark className="mt-4" />
 
               <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-white/15 pt-6 text-xs font-medium text-white/70">
                 <span className="inline-flex items-center gap-2">

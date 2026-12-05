@@ -120,7 +120,7 @@ class SubmissionController extends Controller
             'appointment' => 'required|string|max:200',
             'name' => 'required|string|max:120',
             'phone' => 'required|string|max:40',
-            'email' => 'required|email:rfc|max:254',
+            'email' => 'nullable|email:rfc|max:254', // optional: fewer fields, more bookings
             'address' => 'nullable|string|max:500',
             'appointmentDate' => 'required|date_format:Y-m-d|after_or_equal:'.$this->today(),
             'appointmentTime' => ['required', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
@@ -185,7 +185,7 @@ class SubmissionController extends Controller
             'appointment' => trim($data['appointment']),
             'customer_name' => trim($data['name']),
             'customer_phone' => trim($data['phone']),
-            'customer_email' => strtolower(trim($data['email'])),
+            'customer_email' => filled($data['email'] ?? null) ? strtolower(trim($data['email'])) : null,
             'address' => filled($data['address'] ?? null) ? trim($data['address']) : null,
             'appointment_date' => $data['appointmentDate'],
             'appointment_time' => $data['appointmentTime'],

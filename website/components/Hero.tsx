@@ -13,6 +13,7 @@ import {
   Package,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
+import GoogleRating, { type RatingInfo } from "@/components/leads/GoogleRating";
 import homepageService, {
   type HomepageData,
 } from "@/services/homepage.service";
@@ -117,7 +118,9 @@ function getCardIcon(icon?: string) {
 
 export default function HeroSection({
   initialData = null,
+  rating = null,
 }: {
+  rating?: RatingInfo | null;
   // Homepage content fetched on the server, so the hero (and its image, the
   // LCP element) is in the first HTML instead of appearing after a client fetch.
   initialData?: HomepageData | null;
@@ -314,6 +317,7 @@ export default function HeroSection({
                     {whatsappText}
                   </Link>
                 </div>
+                {rating && <GoogleRating rating={rating} className="mt-4" />}
               </div>
             </div>
           </div>

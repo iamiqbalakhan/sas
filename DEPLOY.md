@@ -291,3 +291,11 @@ Added 2026-12-05. Needs the backend update **and** a new website zip.
 - Leads land in Admin → Form submissions with type "WhatsApp click" or "Website pop-up", and go to TeleCRM like the contact form.
 - How the pop-up behaves: it appears at each time (time on the site during this visit, across pages). If the visitor closes it, it comes back at the next time. After the last time it stays hidden for the "snooze" days. Once someone sends either form, they never see the pop-up again and WhatsApp buttons open directly. It waits if the visitor is typing in a form or another window is open.
 - Booking forms (book-appointment, service, package and lab-test bookings) now accept a typed address (area, building, flat/villa), the current location, or both.
+
+### Quick wins (2026-12-05, later)
+
+- Mobile: sticky Call / WhatsApp / Book bar at the bottom of every page except /book-appointment and /create-your-own-test (they have their own bottom button).
+- Email is optional on all booking forms (the API accepts bookings without email; confirmation emails go only to those who give one).
+- Google rating badge (Google logo, rating, stars, review count, link to the Google profile) on the homepage hero, service pages and /book-appointment. It reads Admin → Settings → SEO → Google rating / Number of Google reviews / Google Business Profile link. When those are empty it shows 4.9 and 82 reviews (checked on Google on 5 Dec 2026), so keep them updated in the admin.
+- /book-appointment no longer has a hydration error: the dates and free time slots are worked out in the visitor's browser (and refresh every minute) instead of at build time. It also uses the site's own fonts instead of loading Google Fonts.
+- No migration is needed for these.

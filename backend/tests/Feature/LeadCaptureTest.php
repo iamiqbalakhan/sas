@@ -118,6 +118,16 @@ class LeadCaptureTest extends TestCase
         $this->assertSame('Villa 12, Street 4, Al Barsha', TestBooking::sole()->address);
     }
 
+    public function test_appointment_email_is_optional(): void
+    {
+        $this->postJson(self::API.'/appointments', [
+            'appointment' => 'Doctor at Home', 'name' => 'Rami', 'phone' => '0503334444', 'email' => '',
+            'address' => 'Villa 3, Mirdif',
+            'appointmentDate' => now('Asia/Dubai')->addDay()->toDateString(), 'appointmentTime' => '12:00',
+        ])->assertCreated();
+        $this->assertNull(Appointment::sole()->customer_email);
+    }
+
     public function test_test_booking_address_is_in_the_crm_note(): void
     {
         $this->enableCrm();

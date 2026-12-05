@@ -8,6 +8,7 @@ import { cmsGet, getSite, SITE_URL } from "@/lib/cms";
 import Analytics from "@/components/seo/Analytics";
 import WebMcpTools from "@/components/seo/WebMcpTools";
 import LeadCapture from "@/components/leads/LeadCapture";
+import MobileActionBar from "@/components/leads/MobileActionBar";
 
 const fraunces = localFont({
   src: [
@@ -93,6 +94,10 @@ export default async function RootLayout({
             hours: site.seo.organization.openingHours,
             areas: site.seo.organization.areaServed,
           }}
+        />
+        <MobileActionBar
+          phone={site.contact?.phone || site.seo.organization.phone || "+971547306263"}
+          whatsapp={(site.contact?.whatsapp || "971547306263").replace(/\D/g, "")}
         />
         <LeadCapture
           config={site.leadCapture}
