@@ -126,6 +126,20 @@ class ContentController extends Controller
         return ApiResponse::ok(collect($page->items())->map(fn ($b) => Present::blogSummary($b))->values(), ApiResponse::meta($page));
     }
 
+    /** Active blog categories that have at least one published blog, in admin order. */
+    public function blogCategories(): JsonResponse
+    {
+        $counts = Blog::published()->whereNotNull('category')->selectRaw('category, count(*) as total')
+            ->groupBy('category')->pluck('total', 'category');
+
+        $categories = \App\Models\BlogCategory::where('is_active', true)->orderBy('display_order')->orderBy('name')->get()
+            ->filter(fn ($c) => ($counts[$c->slug] ?? 0) > 0)
+            ->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug, 'totalBlogs' => (int) $counts[$c->slug]])
+            ->values();
+
+        return ApiResponse::ok($categories);
+    }
+
     public function blog(string $slug): JsonResponse
     {
         $blog = Blog::published()->where('slug', $slug)->first();
