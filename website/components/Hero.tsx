@@ -244,6 +244,7 @@ export default function HeroSection({
                     alt=""
                     fill
                     priority={index === 0}
+                    fetchPriority={index === 0 ? "high" : undefined}
                     sizes="(max-width: 1024px) 100vw, min(1100px, 75vw)"
                     className="object-cover object-center"
                   />
