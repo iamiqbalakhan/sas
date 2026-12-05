@@ -4,55 +4,56 @@ import Link from "next/link";
 
 interface BlogCardProps {
   post: Blog;
+  /** First cards on the page: load the image straight away. */
+  priority?: boolean;
 }
 
-export default function BlogCard({ post }: BlogCardProps) {
-  const date = post.publishedAt
-    ? new Date(post.publishedAt).toLocaleDateString("en-IN", {
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-      })
-    : "";
+export default function BlogCard({ post, priority = false }: BlogCardProps) {
+  const category = post.categoryName || (post.category && post.category !== "uncategorized" ? post.category : "");
+  const minutes = post.readMinutes && post.readMinutes > 0 ? post.readMinutes : null;
 
   return (
     <Link
       href={`/blogs/${post.slug}`}
-      className="group block overflow-hidden rounded-[24px] border border-[var(--ba-line)] bg-[var(--ba-paper)] transition-transform duration-300 hover:-translate-y-1"
+      className="group flex h-full flex-col overflow-hidden rounded-[24px] border border-[var(--ba-line)] bg-white p-4 shadow-sm transition-transform duration-300 hover:-translate-y-1 hover:shadow-md"
     >
-      <div className="relative aspect-[16/10] overflow-hidden">
-        {post.featuredImage ? (
+      <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[var(--ba-paper)]">
+        {post.featuredImage && (
           <Image
             src={post.featuredImage}
             alt={post.title}
             fill
+            priority={priority}
+            sizes="(min-width: 1280px) 384px, (min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
           />
-        ) : (
-          <div className="h-full w-full bg-[var(--ba-paper)]" />
         )}
       </div>
 
-      <div className="p-6">
-        <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-          {post.category && <span>{post.category}</span>}
-          {post.category && date && <span>·</span>}
-          {date && <span>{date}</span>}
-        </div>
+      <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
+        {category && (
+          <span className="self-start rounded-md bg-[#E8C77E] px-2.5 py-1 text-xs font-semibold text-[var(--ba-navy-deep)]">
+            {category}
+          </span>
+        )}
 
-        <h2 className="mt-3 font-display text-2xl leading-tight text-[var(--text-primary)]">
-          {post.title}
-        </h2>
+        <h2 className="mt-3 font-display text-xl leading-snug text-[var(--ba-navy-deep)] sm:text-[22px]">{post.title}</h2>
 
-        {post.excerpt && (
-          <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-[var(--text-muted)]">
+        {(post.excerpt || minutes) && (
+          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[var(--text-muted)]">
             {post.excerpt}
+            {minutes && (
+              <span className="whitespace-nowrap">
+                {post.excerpt ? " • " : ""}
+                {minutes} min read
+              </span>
+            )}
           </p>
         )}
 
-        <div className="mt-5 text-sm font-semibold text-[var(--accent)]">
-          Read Article →
-        </div>
+        <span className="mt-auto pt-5 text-sm font-semibold text-[var(--ba-navy-deep)] transition group-hover:text-[var(--accent)]">
+          Read More →
+        </span>
       </div>
     </Link>
   );

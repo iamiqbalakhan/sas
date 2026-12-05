@@ -8,6 +8,7 @@ use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Group;
@@ -36,7 +37,12 @@ class BlogForm
                     Fields::status(['draft' => 'Draft', 'published' => 'Published'], 'draft'),
                     DateTimePicker::make('published_at')->label('Publish date')->native(false),
                     Toggle::make('featured')->label('Featured blog')->helperText('Highlighted on the website blog list.'),
-                    TextInput::make('category')->helperText('Category slug, e.g. lab-test-at-home'),
+                    Select::make('category')->label('Category')
+                        ->options(fn () => \App\Models\BlogCategory::options())
+                        ->searchable()->native(false)
+                        ->helperText('Manage the list in Website → Blog categories.')
+                        ->createOptionForm([TextInput::make('name')->required()->maxLength(80)])
+                        ->createOptionUsing(fn (array $data) => \App\Models\BlogCategory::create(['name' => $data['name']])->slug),
                     TagsInput::make('tags')->label('Tags')->placeholder('Add a tag and press Enter')
                         // Stored as [{id, name, slug}] (the WordPress shape the website reads); edited as plain names.
                         ->formatStateUsing(fn ($state) => collect($state ?? [])->map(fn ($t) => is_array($t) ? ($t['name'] ?? null) : $t)->filter()->values()->all())
