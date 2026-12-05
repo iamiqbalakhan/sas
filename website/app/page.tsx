@@ -8,6 +8,7 @@ import FAQs from "@/components/Fqs";
 import AreasWeCover from "@/components/AreasWeCover";
 import JsonLd, { faqSchema } from "@/components/seo/JsonLd";
 import { cmsGet } from "@/lib/cms";
+import type { HomepageData } from "@/services/homepage.service";
 
 export const revalidate = 300;
 
@@ -15,12 +16,12 @@ export default async function Home() {
   // Homepage FAQ as structured data (rich results in Google, cited by AI answers).
   const faqs = (await cmsGet<{ question: string; answer: string }[]>("/faqs")) ?? [];
   // FAQ section heading, edited in Admin → Homepage → FAQ section.
-  const home = await cmsGet<{ faqEyebrow?: string; faqTitle?: string; faqDescription?: string }>("/website/homepage");
+  const home = await cmsGet<HomepageData & { faqEyebrow?: string; faqTitle?: string; faqDescription?: string }>("/website/homepage");
 
   return (
     <>
       {faqs.length > 0 && <JsonLd data={faqSchema(faqs)} />}
-      <Hero />
+      <Hero initialData={home} />
       <Services />
       <AreasWeCover />
       <SecurePayment />

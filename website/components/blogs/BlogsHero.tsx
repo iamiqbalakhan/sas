@@ -4,7 +4,7 @@ export default function BlogsHero() {
   return (
     <section className="relative overflow-hidden">
       <Image
-        src="/images/image 3.png"
+        src="/images/image 3.webp"
         alt=""
         fill
         priority

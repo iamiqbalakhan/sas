@@ -20,6 +20,8 @@ const fraunces = localFont({
   ],
   variable: "--font-fraunces",
   display: "swap",
+  // Heading-only display font: don't preload its 8 files ahead of the hero image.
+  preload: false,
 });
 
 const inter = localFont({

@@ -47,7 +47,7 @@ export default function FAQs({ eyebrow, title, description }: FAQsProps = {}) {
       <div className="relative">
         <div className="relative overflow-hidden rounded-[28px]">
           <Image
-            src="/faqs-image.png"
+            src="/faqs-image.webp"
             alt="Professional home healthcare"
             width={600}
             height={700}
