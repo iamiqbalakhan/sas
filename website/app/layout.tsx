@@ -4,8 +4,9 @@ import "./globals.css";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JsonLd, { organizationSchema, websiteSchema } from "@/components/seo/JsonLd";
-import { getSite, SITE_URL } from "@/lib/cms";
+import { cmsGet, getSite, SITE_URL } from "@/lib/cms";
 import Analytics from "@/components/seo/Analytics";
+import WebMcpTools from "@/components/seo/WebMcpTools";
 
 const fraunces = localFont({
   src: [
@@ -43,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: seo.defaultTitle, template: seo.titleTemplate || "%s" },
     description: seo.defaultDescription,
     applicationName: seo.siteName,
-    alternates: { canonical: "/" },
     openGraph: {
       type: "website",
       siteName: seo.siteName,
@@ -71,14 +71,28 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const site = await getSite();
+  const services = (await cmsGet<{ slug: string; title: string; tagline?: string | null }[]>("/services")) ?? [];
 
   return (
     <html lang="en">
       <body className={`${fraunces.variable} ${inter.variable} font-body`}>
-        <JsonLd data={[organizationSchema(site), websiteSchema(site)]} />
+        <JsonLd data={[organizationSchema(site, services), websiteSchema(site)]} />
         <Navbar />
         <main>{children}</main>
         <Footer pages={site.footerPages} />
+        <WebMcpTools
+          siteUrl={site.seo.siteUrl}
+          services={services.map(({ slug, title, tagline }) => ({ slug, title, tagline }))}
+          contact={{
+            name: site.seo.organization.name,
+            phone: site.contact?.phone || site.seo.organization.phone,
+            whatsapp: site.contact?.whatsapp,
+            email: site.contact?.email || site.seo.organization.email,
+            address: site.contact?.address || site.seo.organization.streetAddress,
+            hours: site.seo.organization.openingHours,
+            areas: site.seo.organization.areaServed,
+          }}
+        />
         <Analytics googleAnalyticsId={site.analytics?.googleAnalyticsId} metaPixelId={site.analytics?.metaPixelId} />
       </body>
     </html>

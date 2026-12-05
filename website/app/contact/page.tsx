@@ -1,7 +1,16 @@
+import { buildMetadata } from "@/lib/seo";
 import ContactHero from "@/components/contact/ContactHero";
 import ContactForm from "@/components/contact/ContactForm";
 import ContactDetails from "@/components/contact/ContactDetails";
 import ContactMap from "@/components/contact/ContactMap";
+
+export function generateMetadata() {
+  return buildMetadata({
+    path: "/contact",
+    title: "Contact Us",
+    description: "Contact SAS Homecares 24/7 by phone, WhatsApp or email to book a doctor, nurse, physiotherapist or lab test at home in Dubai, Sharjah and Ajman.",
+  });
+}
 
 export default function ContactPage() {
   return (

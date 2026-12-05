@@ -1,3 +1,4 @@
+import { buildMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -13,6 +14,14 @@ import packagesService, { Package } from "@/services/packages.service";
 import { FaWhatsapp } from "react-icons/fa6";
 
 export const revalidate = 60;
+
+export function generateMetadata() {
+  return buildMetadata({
+    path: "/packages",
+    title: "Health Check Packages at Home in Dubai",
+    description: "Full body check-ups, hormone panels, vitamin tests and other lab test packages with sample collection at your home in Dubai, Sharjah and Ajman.",
+  });
+}
 
 export default async function PackagesPage() {
   let packages: Package[] = [];

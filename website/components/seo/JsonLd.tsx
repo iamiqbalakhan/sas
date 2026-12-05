@@ -13,22 +13,27 @@ export default function JsonLd({ data }: { data: Record<string, unknown> | Recor
 const clean = <T extends Record<string, unknown>>(o: T): T =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== "" && !(Array.isArray(v) && v.length === 0))) as T;
 
-export function organizationSchema(site: SiteSettings) {
+type ServiceLink = { slug: string; title: string; tagline?: string | null };
+
+export function organizationSchema(site: SiteSettings, services: ServiceLink[] = []) {
   const o: Organization = site.seo.organization;
   const url = site.seo.siteUrl;
+  // MedicalBusiness is a kind of LocalBusiness; naming both helps tools that only look for LocalBusiness.
+  const type = o.type === "HomeHealthCareService" || !o.type || o.type === "MedicalBusiness" ? ["MedicalBusiness", "LocalBusiness"] : o.type;
+  const logo = o.logo || `${url}/SAS-logo.png`;
   const rating = o.rating?.value && o.rating?.count
     ? { "@type": "AggregateRating", ratingValue: o.rating.value, reviewCount: o.rating.count }
     : undefined;
 
   return clean({
     "@context": "https://schema.org",
-    "@type": o.type === "HomeHealthCareService" ? ["MedicalBusiness", "LocalBusiness"] : o.type || "MedicalBusiness",
+    "@type": type,
     "@id": `${url}/#organization`,
     name: o.name,
     legalName: o.legalName,
     url,
-    logo: o.logo,
-    image: o.logo,
+    logo,
+    image: logo,
     telephone: o.phone,
     email: o.email,
     priceRange: o.priceRange,
@@ -41,6 +46,20 @@ export function organizationSchema(site: SiteSettings) {
     hasMap: o.googleMapsUrl,
     sameAs: o.sameAs,
     aggregateRating: rating,
+    contactPoint: o.phone
+      ? clean({ "@type": "ContactPoint", contactType: "customer service", telephone: o.phone, email: o.email, areaServed: "AE" })
+      : undefined,
+    // The services on the site, so an agent can see what the business offers.
+    hasOfferCatalog: services.length
+      ? {
+          "@type": "OfferCatalog",
+          name: "Home healthcare services",
+          itemListElement: services.map((s) => ({
+            "@type": "Offer",
+            itemOffered: clean({ "@type": "Service", name: s.title, description: s.tagline || undefined, url: `${url}/services/${s.slug}` }),
+          })),
+        }
+      : undefined,
   });
 }
 
