@@ -11,15 +11,13 @@ type CmsPage = { title: string; slug: string; subtitle: string | null; heroImage
 
 const getPage = (slug: string) => cmsGet<CmsPage>(`/pages/${encodeURIComponent(slug)}`);
 
-export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
-  const params = await props.params;
+export async function generateMetadata({ params }: { params: { slug: string } }) {
   const page = await getPage(params.slug);
   if (!page) return {};
   return buildMetadata({ path: `/${page.slug}`, title: page.title, description: page.subtitle || stripHtml(page.content, 160), image: page.heroImage, seo: page.seo });
 }
 
-export default async function CmsPage(props: { params: Promise<{ slug: string }> }) {
-  const params = await props.params;
+export default async function CmsPage({ params }: { params: { slug: string } }) {
   const page = await getPage(params.slug);
   if (!page) notFound();
 

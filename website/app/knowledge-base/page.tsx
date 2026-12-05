@@ -15,8 +15,7 @@ export async function generateMetadata() {
   });
 }
 
-export default async function KnowledgeBasePage(props: { searchParams: Promise<{ search?: string }> }) {
-  const searchParams = await props.searchParams;
+export default async function KnowledgeBasePage({ searchParams }: { searchParams: { search?: string } }) {
   const search = searchParams?.search?.trim() || "";
   const data = await getKbIndex(search || undefined);
   const categories = data?.categories ?? [];
