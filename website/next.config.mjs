@@ -11,7 +11,19 @@ const apiHost = (() => {
 const nextConfig = {
   // Trailing slashes are handled in middleware.ts so old WordPress URLs redirect in one hop.
   skipTrailingSlashRedirect: true,
+  // Long cache for files in /public (Next already marks /_next/static as immutable).
+  async headers() {
+    const longCache = [{ key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" }];
+    return [
+      { source: "/images/:path*", headers: longCache },
+      { source: "/:file(.+\\.(?:webp|avif|png|jpe?g|svg|ico|woff2?))", headers: longCache },
+    ];
+  },
   images: {
+    // AVIF first (smallest), WebP as fallback.
+    formats: ["image/avif", "image/webp"],
+    // Optimized images are cached for 30 days instead of Next's default 60 seconds.
+    minimumCacheTTL: 2592000,
     remotePatterns: [
       {
         protocol: "https",

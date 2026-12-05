@@ -20,21 +20,21 @@ import homepageService, {
 const defaultSlides: any[] = [
   {
     image:
-      "/images/legacy/banner.png",
+      "/images/legacy/banner.webp",
     title: "",
     highlight: "",
     description: "",
   },
   {
     image:
-      "/images/legacy/banner.png",
+      "/images/legacy/banner.webp",
     title: "",
     highlight: "At Your Home",
     description: "",
   },
   {
     image:
-      "/images/legacy/banner.png",
+      "/images/legacy/banner.webp",
     title: "Trusted Healthcare",
     highlight: "For Every Family",
     description: "",
@@ -115,11 +115,18 @@ function getCardIcon(icon?: string) {
   }
 }
 
-export default function HeroSection() {
-  const [homepage, setHomepage] = useState<HomepageData | null>(null);
+export default function HeroSection({
+  initialData = null,
+}: {
+  // Homepage content fetched on the server, so the hero (and its image, the
+  // LCP element) is in the first HTML instead of appearing after a client fetch.
+  initialData?: HomepageData | null;
+}) {
+  const [homepage, setHomepage] = useState<HomepageData | null>(initialData);
   const [activeSlide, setActiveSlide] = useState(0);
 
   useEffect(() => {
+    if (initialData) return;
     let mounted = true;
 
     homepageService
@@ -136,7 +143,7 @@ export default function HeroSection() {
     return () => {
       mounted = false;
     };
-  }, []);
+  }, [initialData]);
 
   const hasApiHero = Boolean(
     homepage?.heroHeading ||
@@ -237,7 +244,7 @@ export default function HeroSection() {
                     alt=""
                     fill
                     priority={index === 0}
-                    sizes="(max-width: 1024px) 100vw, 75vw"
+                    sizes="(max-width: 1024px) 100vw, min(1100px, 75vw)"
                     className="object-cover object-center"
                   />
                 </div>

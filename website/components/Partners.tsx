@@ -1,12 +1,12 @@
 "use client";
 
 const partners = [
-  { name: "Partner One", logo: "/images/partners/partners1.jpeg" },
-  { name: "Partner Two", logo: "/images/partners/partners2.jpeg" },
-  { name: "Partner Three", logo: "/images/partners/partners3.jpeg" },
-  { name: "Partner Four", logo: "/images/partners/partners4.jpeg" },
-  { name: "Partner Five", logo: "/images/partners/partners5.jpeg" },
-  { name: "Partner Six", logo: "/images/partners/partners6.jpeg" },
+  { name: "Partner One", logo: "/images/partners/partners1.webp", width: 210, height: 96 },
+  { name: "Partner Two", logo: "/images/partners/partners2.webp", width: 271, height: 96 },
+  { name: "Partner Three", logo: "/images/partners/partners3.webp", width: 178, height: 96 },
+  { name: "Partner Four", logo: "/images/partners/partners4.webp", width: 154, height: 96 },
+  { name: "Partner Five", logo: "/images/partners/partners5.webp", width: 329, height: 96 },
+  { name: "Partner Six", logo: "/images/partners/partners6.webp", width: 171, height: 96 },
 ];
 
 export default function Partners() {
@@ -46,6 +46,10 @@ export default function Partners() {
                     <img
                       src={partner.logo}
                       alt={index < partners.length ? partner.name : ""}
+                      width={partner.width}
+                      height={partner.height}
+                      loading="lazy"
+                      decoding="async"
                       className="partner-logo"
                     />
                   </div>
