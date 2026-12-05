@@ -263,3 +263,20 @@ Test a booking end to end on staging:
 | Booking emails not sent | Check `MAIL_*` and Brevo sender verification for `info@sashomecares.com` |
 | TeleCRM shows "Failed" | Hover the CRM badge in Bookings to see the error. Fix the settings, then click *Send to TeleCRM* |
 | Changed `.env` but nothing happened | `php artisan optimize` (config is cached) |
+
+## Agent-ready features (AI agents and crawlers)
+
+These work with no extra setup after deploy:
+
+| URL | What it is |
+| --- | --- |
+| `/robots.txt` | Crawler rules from Admin → Settings → AI search, plus `Content-Signal: search=yes, ai-input=yes, ai-train=no` and the `Sitemap:` line |
+| `/sitemap.xml`, `/llms.txt` | Unchanged, built from the CMS |
+| `/about.md`, `/index.md`, any page + `.md` | Markdown copy of the page. Asking a page with `Accept: text/markdown` returns the same Markdown |
+| `Link` response header | Every page points to its `.md` copy and to `/llms.txt` |
+| `/mcp` | Small read-only MCP server (services, packages, contact details). No forms, no patient data |
+| `/.well-known/mcp/server-card.json` | MCP server card that points to `/mcp` |
+
+WebMCP tools (`get_contact_info`, `list_services`, `open_booking_page`) are registered in the browser on every page, and the contact form is a WebMCP form tool (`send_contact_message`). The visitor still presses Send.
+
+Optional env var: `INTERNAL_SITE_ORIGIN` (for example `http://127.0.0.1:3000`). The Markdown copy reads the page's own HTML. By default it uses the address the request came in on; set this only if that address is not reachable from the server.

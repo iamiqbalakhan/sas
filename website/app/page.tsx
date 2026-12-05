@@ -12,6 +12,9 @@ import type { HomepageData } from "@/services/homepage.service";
 
 export const revalidate = 300;
 
+// Only the homepage gets "/" as canonical; every other page sets its own.
+export const metadata = { alternates: { canonical: "/" } };
+
 export default async function Home() {
   // Homepage FAQ as structured data (rich results in Google, cited by AI answers).
   const faqs = (await cmsGet<{ question: string; answer: string }[]>("/faqs")) ?? [];

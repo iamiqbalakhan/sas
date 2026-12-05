@@ -32,8 +32,36 @@ function match(path: string, list: Rule[]): Rule | undefined {
     .sort((a, b) => b.from.length - a.from.length)[0];
 }
 
+// True when the client asks for Markdown at least as strongly as for HTML (e.g. "Accept: text/markdown").
+function wantsMarkdown(accept: string | null): boolean {
+  if (!accept || !accept.includes("text/markdown")) return false;
+  const q = (type: string) => {
+    const part = accept.split(",").map((p) => p.trim()).find((p) => p.startsWith(type));
+    if (!part) return -1;
+    const m = part.match(/;\s*q=([\d.]+)/);
+    return m ? parseFloat(m[1]) : 1;
+  };
+  return q("text/markdown") >= q("text/html");
+}
+
+// Tells agents where the Markdown copy of this page and the site's llms.txt are (RFC 8288).
+function linkHeader(path: string): string {
+  const md = path === "/" ? "/index.md" : `${path}.md`;
+  return `<${md}>; rel="alternate"; type="text/markdown", </llms.txt>; rel="describedby"; type="text/plain"`;
+}
+
 export async function middleware(req: NextRequest, event: NextFetchEvent) {
-  const path = normalize(decodeURIComponent(req.nextUrl.pathname));
+  const rawPath = req.nextUrl.pathname;
+
+  // /about.md, /index.md -> Markdown copy of the page (app/md-export).
+  if (rawPath.endsWith(".md")) {
+    const page = rawPath.slice(0, -3);
+    const target = req.nextUrl.clone();
+    target.pathname = `/md-export${page === "/index" ? "" : page}`;
+    return NextResponse.rewrite(target);
+  }
+
+  const path = normalize(decodeURIComponent(rawPath));
   const rule = API_URL ? match(path, await rules()) : undefined;
 
   if (rule) {
@@ -59,7 +87,18 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
     return NextResponse.redirect(new URL(path + req.nextUrl.search, req.nextUrl.origin), 308);
   }
 
-  return NextResponse.next();
+  // "Accept: text/markdown" on a normal page URL -> the same Markdown copy.
+  if (wantsMarkdown(req.headers.get("accept")) && !req.headers.get("x-md-internal")) {
+    const target = req.nextUrl.clone();
+    target.pathname = `/md-export${path === "/" ? "" : path}`;
+    const headers = new Headers(req.headers);
+    headers.set("x-md-negotiated", "1");
+    return NextResponse.rewrite(target, { request: { headers } });
+  }
+
+  const res = NextResponse.next();
+  res.headers.set("Link", linkHeader(path));
+  return res;
 }
 
 export const config = {

@@ -15,12 +15,25 @@ const SERVICES = [
   "Other",
 ];
 
+// WebMCP declarative tool: in-browser AI agents can fill this form for the visitor,
+// who still reviews it and presses Send (no toolautosubmit).
+const webMcpForm = {
+  toolname: "send_contact_message",
+  tooldescription:
+    "Send a message to the SAS Homecares team in Dubai to ask a question or request a call back about a home healthcare service. The team replies by phone or email.",
+} as Record<string, string>;
+const param = (d: string) => ({ toolparamdescription: d }) as Record<string, string>;
+
 export default function ContactForm() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    // Submitted through WebMCP: hand the result back to the agent.
+    const agent = e.nativeEvent as SubmitEvent & { agentInvoked?: boolean; respondWith?: (p: Promise<unknown>) => void };
+    let done: (v: string) => void = () => {};
+    if (agent.agentInvoked && agent.respondWith) agent.respondWith(new Promise<string>((r) => (done = r)));
 
     setStatus("sending");
     setError("");
@@ -41,8 +54,10 @@ export default function ContactForm() {
 
       setStatus("sent");
       form.reset();
+      done("Message sent. The SAS Homecares team will contact the visitor shortly.");
     } catch (error: any) {
       setStatus("idle");
+      done("Sending failed: " + (error?.response?.data?.message || "please try again."));
 
       setError(
         error?.response?.data?.message ||
@@ -64,7 +79,7 @@ export default function ContactForm() {
         Fill out the form and our team will contact you shortly.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 grid gap-5">
+      <form onSubmit={handleSubmit} className="mt-6 grid gap-5" {...webMcpForm}>
         <div>
           <label
             htmlFor="name"
@@ -76,6 +91,7 @@ export default function ContactForm() {
           <input
             id="name"
             name="name"
+            {...param("Full name of the person to contact")}
             type="text"
             required
             className={inputClass}
@@ -93,6 +109,7 @@ export default function ContactForm() {
           <input
             id="email"
             name="email"
+            {...param("Email address for the reply")}
             type="email"
             required
             className={inputClass}
@@ -115,6 +132,7 @@ export default function ContactForm() {
             <input
               id="phone"
               name="phone"
+            {...param("UAE mobile number without the +971 prefix, e.g. 501234567")}
               type="tel"
               required
               className="focus-ring w-full px-4 py-3 text-sm text-[var(--text-primary)] outline-none"
@@ -130,7 +148,7 @@ export default function ContactForm() {
             Service Interested In
           </label>
 
-          <select id="service" name="service" required className={inputClass}>
+          <select id="service" name="service" required className={inputClass} {...param("The service the message is about")}>
             <option value="">Select Service</option>
 
             {SERVICES.map((service) => (
@@ -152,6 +170,7 @@ export default function ContactForm() {
           <textarea
             id="message"
             name="message"
+            {...param("The question or request, e.g. preferred time for a call back")}
             rows={4}
             required
             className={`${inputClass} resize-none`}
