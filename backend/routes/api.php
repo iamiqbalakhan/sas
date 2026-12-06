@@ -28,6 +28,7 @@ Route::prefix('v1/public')->middleware('throttle:public-read')->group(function (
     Route::get('test-categories', [ContentController::class, 'testCategories']);
 
     Route::get('blogs', [ContentController::class, 'blogs']);
+    Route::get('blog-categories', [ContentController::class, 'blogCategories']);
     Route::get('blogs/{slug}', [ContentController::class, 'blog']);
 
     Route::get('faqs', [ContentController::class, 'faqs']);

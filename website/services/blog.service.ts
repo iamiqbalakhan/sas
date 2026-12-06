@@ -61,6 +61,8 @@ export interface Blog {
     images?: BlogImage[];
     imageCount?: number;
     category?: string;
+    categoryName?: string | null;
+    readMinutes?: number;
     categories?: BlogCategory[];
     tags?: BlogTag[];
     author?: BlogAuthor | null;

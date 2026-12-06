@@ -20,8 +20,9 @@ const nextConfig = {
     ];
   },
   images: {
-    // AVIF first (smallest), WebP as fallback.
-    formats: ["image/avif", "image/webp"],
+    // WebP only: on Hostinger, AVIF encoding of large PNGs produced empty (~200 byte) files,
+    // so some blog and service images showed as broken in Chrome/Safari.
+    formats: ["image/webp"],
     // Optimized images are cached for 30 days instead of Next's default 60 seconds.
     minimumCacheTTL: 2592000,
     remotePatterns: [

@@ -108,6 +108,16 @@ class Present
         ];
     }
 
+    private static function blogCategoryName(?string $slug): ?string
+    {
+        if (blank($slug)) {
+            return null;
+        }
+        $names = once(fn () => \App\Models\BlogCategory::pluck('name', 'slug')->all());
+
+        return $names[$slug] ?? \Illuminate\Support\Str::headline($slug);
+    }
+
     public static function blogSummary(Blog $b): array
     {
         return [
@@ -118,6 +128,8 @@ class Present
             'excerpt' => $b->excerpt,
             'featuredImage' => $b->featured_image,
             'category' => $b->category,
+            'categoryName' => self::blogCategoryName($b->category),
+            'readMinutes' => max(1, (int) ceil(str_word_count((string) $b->plain_text_content) / 200)),
             'categories' => $b->categories ?? [],
             'tags' => $b->tags ?? [],
             'author' => $b->author,

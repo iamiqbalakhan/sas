@@ -299,3 +299,10 @@ Added 2026-12-05. Needs the backend update **and** a new website zip.
 - Google rating badge (Google logo, rating, stars, review count, link to the Google profile) on the homepage hero, service pages and /book-appointment. It reads Admin → Settings → SEO → Google rating / Number of Google reviews / Google Business Profile link. When those are empty it shows 4.9 and 82 reviews (checked on Google on 5 Dec 2026), so keep them updated in the admin.
 - /book-appointment no longer has a hydration error: the dates and free time slots are worked out in the visitor's browser (and refresh every minute) instead of at build time. It also uses the site's own fonts instead of loading Google Fonts.
 - No migration is needed for these.
+
+### Blog categories and image fix (2026-12-05, evening)
+
+- Backend: run `php artisan migrate --force && php artisan optimize`. A new `blog_categories` table is created and filled from the categories your blogs already use.
+- Admin → Website → **Blog categories**: add, rename, reorder (drag) or hide categories. On each blog, pick its category from the list (you can also add a new one there). A category shows as a pill on /blogs once it has at least one published blog.
+- Note: Admin → Knowledge base → Categories is for the Knowledge base pages, not the blog.
+- Website images: WebP only (AVIF from large PNGs came out empty on Hostinger). After uploading the new zip, old broken AVIF copies are no longer used.
