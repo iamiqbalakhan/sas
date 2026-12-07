@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
-import { absoluteUrl } from "@/lib/cms";
+import { absoluteUrl, isCmsNotFound } from "@/lib/cms";
 import { buildMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
@@ -69,7 +69,10 @@ export default async function PackageDetailPage({ params }: PackagePageProps) {
 
   try {
     packageData = await packagesService.getPublicPackage(slug);
-  } catch {
+  } catch (error) {
+    // Only a real 404 from the CMS means "not found"; other failures are thrown so the
+    // last good copy of the page stays live instead of a cached 404.
+    if (!isCmsNotFound(error)) throw error;
     packageData = null;
   }
 

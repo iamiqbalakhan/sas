@@ -46,6 +46,19 @@ class BlogCategoryTest extends TestCase
             ->assertJsonPath('data.0.readMinutes', 3);
     }
 
+    /** The CMS auto-deploys from GitHub without migrating: blogs must still load before the table exists. */
+    public function test_blog_api_still_works_when_categories_table_is_missing(): void
+    {
+        $this->blog('a', 'home-nursing');
+        \Illuminate\Support\Facades\Schema::drop('blog_categories');
+
+        $this->getJson('/api/v1/public/blogs')->assertOk()
+            ->assertJsonPath('data.0.slug', 'a')
+            ->assertJsonPath('data.0.categoryName', 'Home Nursing');
+        $this->getJson('/api/v1/public/blogs/a')->assertOk();
+        $this->getJson('/api/v1/public/blog-categories')->assertOk()->assertJsonPath('data', []);
+    }
+
     public function test_admin_pages_open(): void
     {
         BlogCategory::create(['name' => 'Home Nursing']);

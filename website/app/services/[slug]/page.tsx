@@ -26,7 +26,7 @@ import GoogleRating, { ratingFromSite } from "@/components/leads/GoogleRating";
 import packagesService, { Package } from "@/services/packages.service";
 import { FaWhatsapp } from "react-icons/fa6";
 import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
-import { absoluteUrl, getSite } from "@/lib/cms";
+import { absoluteUrl, getSite, isCmsNotFound } from "@/lib/cms";
 import { buildMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -76,8 +76,11 @@ export default async function ServicePage({
 
   try {
     service = await servicesService.getPublicService(slug);
-  } catch {
-    notFound();
+  } catch (error) {
+    // Only a real 404 from the CMS means "not found". Any other failure (CMS down, database busy)
+    // is thrown, so Next keeps serving the last good copy instead of caching a 404 page.
+    if (isCmsNotFound(error)) notFound();
+    throw error;
   }
 
   let packages: Package[] = [];

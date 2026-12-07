@@ -132,7 +132,8 @@ class ContentController extends Controller
         $counts = Blog::published()->whereNotNull('category')->selectRaw('category, count(*) as total')
             ->groupBy('category')->pluck('total', 'category');
 
-        $categories = \App\Models\BlogCategory::where('is_active', true)->orderBy('display_order')->orderBy('name')->get()
+        $rows = rescue(fn () => \App\Models\BlogCategory::where('is_active', true)->orderBy('display_order')->orderBy('name')->get(), collect(), report: false);
+        $categories = $rows
             ->filter(fn ($c) => ($counts[$c->slug] ?? 0) > 0)
             ->map(fn ($c) => ['name' => $c->name, 'slug' => $c->slug, 'totalBlogs' => (int) $counts[$c->slug]])
             ->values();

@@ -96,3 +96,8 @@ export function stripHtml(html?: string | null, max = 300): string {
   const text = (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 }
+
+/** True when an axios error from the CMS is a real 404 (the item doesn't exist), not an outage. */
+export function isCmsNotFound(error: unknown): boolean {
+  return (error as { response?: { status?: number } } | null)?.response?.status === 404;
+}
