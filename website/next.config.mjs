@@ -12,6 +12,23 @@ const nextConfig = {
   // Trailing slashes are handled in middleware.ts so old WordPress URLs redirect in one hop.
   skipTrailingSlashRedirect: true,
   // Long cache for files in /public (Next already marks /_next/static as immutable).
+  // The large PNG originals were removed so the deploy zip stays under Hostinger's upload limit;
+  // old links to them go to the WebP copies.
+  async redirects() {
+    const moved = [
+      "/faqs-image",
+      "/images/image 1",
+      "/images/image2",
+      "/images/image 3",
+      "/images/legacy/banner",
+      "/images/legacy/clinical-guided",
+      "/images/legacy/sterile-fluids",
+      "/images/legacy/trained-hamnds",
+      "/images/legacy/safe-handeling",
+      "/images/legacy/lab-test-banner",
+    ];
+    return moved.map((p) => ({ source: encodeURI(`${p}.png`), destination: encodeURI(`${p}.webp`), permanent: true }));
+  },
   async headers() {
     const longCache = [{ key: "Cache-Control", value: "public, max-age=31536000, stale-while-revalidate=86400" }];
     return [
