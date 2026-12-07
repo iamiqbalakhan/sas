@@ -306,3 +306,8 @@ Added 2026-12-05. Needs the backend update **and** a new website zip.
 - Admin → Website → **Blog categories**: add, rename, reorder (drag) or hide categories. On each blog, pick its category from the list (you can also add a new one there). A category shows as a pill on /blogs once it has at least one published blog.
 - Note: Admin → Knowledge base → Categories is for the Knowledge base pages, not the blog.
 - Website images: WebP only (AVIF from large PNGs came out empty on Hostinger). After uploading the new zip, old broken AVIF copies are no longer used.
+
+### CMS stability fixes (2026-12-07)
+- The CMS auto-deploys from `main` but never runs migrations. After merging a PR with a migration, run in SSH: `cd ~/domains/sashomecares.com/public_html/cms/backend && php artisan migrate --force && php artisan optimize`.
+- Use `CACHE_STORE=file` in the CMS `.env`. With `database`, every API request's rate-limit check opened a MySQL connection, and traffic bursts hit the hosting plan's connection limit (500 errors, and service/package pages cached as 404).
+- If pages are stuck on "not found", delete the cached 404s and restart the website app: in `~/domains/sashomecares.com/hbuilds/versions/<current>/nodejs/.next/server/app`, remove the `.meta`/`.html`/`.rsc` files whose `.meta` contains `"status":404`, then `pkill -u $(whoami) -f next-server`.
