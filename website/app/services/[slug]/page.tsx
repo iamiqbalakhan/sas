@@ -29,18 +29,10 @@ import JsonLd, { breadcrumbSchema } from "@/components/seo/JsonLd";
 import { absoluteUrl, getSite, isCmsNotFound } from "@/lib/cms";
 import { buildMetadata } from "@/lib/seo";
 
+// Rendered on first request and then cached (ISR), not at build time: prerendering every page at
+// once overloads the CMS on shared hosting and fails the Hostinger build.
 export async function generateStaticParams() {
-  try {
-    const services = await servicesService.getPublicServices({ limit: 50 });
-
-    return services
-      .filter((service) => service.slug !== "iv-therapy-at-home")
-      .map((service) => ({
-        slug: service.slug,
-      }));
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 export async function generateMetadata({
