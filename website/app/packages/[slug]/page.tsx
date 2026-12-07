@@ -28,18 +28,10 @@ interface PackagePageProps {
   }>;
 }
 
+// Rendered on first request and then cached (ISR), not at build time: prerendering every page at
+// once overloads the CMS on shared hosting and fails the Hostinger build.
 export async function generateStaticParams() {
-  try {
-    const packages = await packagesService.getPublicPackages({
-      limit: 50,
-    });
-
-    return packages.map((pkg) => ({
-      slug: pkg.slug,
-    }));
-  } catch {
-    return [];
-  }
+  return [];
 }
 
 export async function generateMetadata({ params }: PackagePageProps) {

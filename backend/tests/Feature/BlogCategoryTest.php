@@ -46,6 +46,27 @@ class BlogCategoryTest extends TestCase
             ->assertJsonPath('data.0.readMinutes', 3);
     }
 
+    /** Older blogs store the category name ("Health & Wellness", "Vitamin "), not the slug. */
+    public function test_blogs_with_category_names_count_and_filter_by_slug(): void
+    {
+        BlogCategory::create(['name' => 'Health & Wellness']);
+        BlogCategory::create(['name' => 'Vitamin']);
+        $this->blog('a', 'Health & Wellness');
+        $this->blog('b', 'Vitamin ');
+        $this->blog('c', 'vitamin');
+
+        $this->getJson('/api/v1/public/blog-categories')->assertOk()
+            ->assertJsonPath('data', [
+                ['name' => 'Health & Wellness', 'slug' => 'health-wellness', 'totalBlogs' => 1],
+                ['name' => 'Vitamin', 'slug' => 'vitamin', 'totalBlogs' => 2],
+            ]);
+        $this->getJson('/api/v1/public/blogs?category=vitamin')->assertOk()->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.category', 'vitamin');
+        $this->getJson('/api/v1/public/blogs?category=health-wellness')->assertOk()
+            ->assertJsonPath('data.0.category', 'health-wellness')
+            ->assertJsonPath('data.0.categoryName', 'Health & Wellness');
+    }
+
     /** The CMS auto-deploys from GitHub without migrating: blogs must still load before the table exists. */
     public function test_blog_api_still_works_when_categories_table_is_missing(): void
     {
