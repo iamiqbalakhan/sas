@@ -113,7 +113,9 @@ class Present
         if (blank($slug)) {
             return null;
         }
-        $names = once(fn () => \App\Models\BlogCategory::pluck('name', 'slug')->all());
+        // rescue(): if the blog_categories migration hasn't run yet (the CMS auto-deploys from GitHub
+        // without migrating), fall back to the slug as a title instead of breaking every blog API call.
+        $names = once(fn () => rescue(fn () => \App\Models\BlogCategory::pluck('name', 'slug')->all(), [], report: false));
 
         return $names[$slug] ?? \Illuminate\Support\Str::headline($slug);
     }
