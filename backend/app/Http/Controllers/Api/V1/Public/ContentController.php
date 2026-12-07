@@ -129,8 +129,12 @@ class ContentController extends Controller
     /** Active blog categories that have at least one published blog, in admin order. */
     public function blogCategories(): JsonResponse
     {
-        $counts = Blog::published()->whereNotNull('category')->selectRaw('category, count(*) as total')
-            ->groupBy('category')->pluck('total', 'category');
+        // Count by slug: older blogs store the category name ("Health & Wellness", "Vitamin ").
+        $counts = [];
+        foreach (Blog::published()->whereNotNull('category')->selectRaw('category, count(*) as total')->groupBy('category')->pluck('total', 'category') as $raw => $total) {
+            $slug = Str::slug(trim((string) $raw));
+            $counts[$slug] = ($counts[$slug] ?? 0) + (int) $total;
+        }
 
         $rows = rescue(fn () => \App\Models\BlogCategory::where('is_active', true)->orderBy('display_order')->orderBy('name')->get(), collect(), report: false);
         $categories = $rows
@@ -167,7 +171,11 @@ class ContentController extends Controller
     /** Matches the primary category or any entry in the WordPress categories list. */
     private function inCategory(Builder $q, string $slug): Builder
     {
-        $q->where('category', $slug);
+        // Match the slug and any stored name that slugs to it (older blogs store names).
+        $slug = Str::slug(trim($slug));
+        $raw = Blog::query()->whereNotNull('category')->distinct()->pluck('category')
+            ->filter(fn ($c) => Str::slug(trim((string) $c)) === $slug)->push($slug)->unique()->values()->all();
+        $q->whereIn('category', $raw);
 
         return $q->getConnection()->getDriverName() === 'sqlite'
             ? $q->orWhere('categories', 'like', '%"slug":'.json_encode($slug).'%')

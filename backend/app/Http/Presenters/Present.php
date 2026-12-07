@@ -117,7 +117,7 @@ class Present
         // without migrating), fall back to the slug as a title instead of breaking every blog API call.
         $names = once(fn () => rescue(fn () => \App\Models\BlogCategory::pluck('name', 'slug')->all(), [], report: false));
 
-        return $names[$slug] ?? \Illuminate\Support\Str::headline($slug);
+        return $names[\Illuminate\Support\Str::slug(trim($slug))] ?? \Illuminate\Support\Str::headline(trim($slug));
     }
 
     public static function blogSummary(Blog $b): array
@@ -129,7 +129,8 @@ class Present
             'slug' => $b->slug,
             'excerpt' => $b->excerpt,
             'featuredImage' => $b->featured_image,
-            'category' => $b->category,
+            // Older blogs store the category name ("Health & Wellness"); the site filters by slug.
+            'category' => filled($b->category) ? \Illuminate\Support\Str::slug(trim($b->category)) : null,
             'categoryName' => self::blogCategoryName($b->category),
             'readMinutes' => max(1, (int) ceil(str_word_count((string) $b->plain_text_content) / 200)),
             'categories' => $b->categories ?? [],
