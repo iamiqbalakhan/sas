@@ -72,14 +72,20 @@ export const FALLBACK_SITE: SiteSettings = {
 };
 
 export async function cmsGet<T>(path: string, revalidate = 300): Promise<T | null> {
-  try {
-    const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
-    if (!res.ok) return null;
-    const json = await res.json();
-    return (json?.data ?? null) as T;
-  } catch {
-    return null;
+  // Retry short CMS hiccups (shared-hosting MySQL connection limit gives brief 500s under bursts).
+  for (const delay of [0, 700, 2000, 5000]) {
+    if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
+    try {
+      const res = await fetch(`${API_URL}${path}`, { next: { revalidate } });
+      if (res.status >= 500 || res.status === 429) continue;
+      if (!res.ok) return null;
+      const json = await res.json();
+      return (json?.data ?? null) as T;
+    } catch {
+      continue;
+    }
   }
+  return null;
 }
 
 export async function getSite(): Promise<SiteSettings> {

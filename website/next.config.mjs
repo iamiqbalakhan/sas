@@ -11,6 +11,8 @@ const apiHost = (() => {
 const nextConfig = {
   // Trailing slashes are handled in middleware.ts so old WordPress URLs redirect in one hop.
   skipTrailingSlashRedirect: true,
+  // One build worker, so prerendering doesn't flood the CMS (shared hosting, few MySQL connections).
+  experimental: { cpus: 1 },
   // Long cache for files in /public (Next already marks /_next/static as immutable).
   // The large PNG originals were removed so the deploy zip stays under Hostinger's upload limit;
   // old links to them go to the WebP copies.
