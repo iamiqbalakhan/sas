@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Mail\LeadMail;
 use App\Models\Appointment;
 use App\Models\FormSubmission;
 use App\Models\Setting;
@@ -37,6 +38,43 @@ class LeadCaptureTest extends TestCase
             'enabled' => true, 'enterpriseId' => 'ent123', 'token' => encrypt('secret-token'),
             'fields' => ['name' => 'name', 'phone' => 'phone', 'email' => 'email', 'source' => 'lead_source', 'service' => ''],
         ]);
+    }
+
+    public function test_contact_form_emails_staff_the_full_record(): void
+    {
+        config(['services.booking.admin_emails' => 'leads@example.com, other@example.com']);
+
+        $this->postJson(self::API.'/contact', [
+            'name' => 'Layla Haddad', 'email' => 'layla@example.com', 'phone' => '+971501112233',
+            'service' => 'Nurse at Home', 'message' => 'Need a nurse for my father',
+        ])->assertCreated();
+
+        Mail::assertSent(LeadMail::class, 1);
+        Mail::assertSent(LeadMail::class, function (LeadMail $m) {
+            $html = $m->render();
+
+            return $m->hasTo('leads@example.com') && $m->hasTo('other@example.com')
+                && $m->submission->type === 'contact' && $m->hasReplyTo('layla@example.com')
+                && str_contains($html, 'Layla Haddad') && str_contains($html, '+971501112233')
+                && str_contains($html, 'Need a nurse for my father') && str_contains($html, 'Nurse at Home');
+        });
+    }
+
+    public function test_quick_lead_emails_staff(): void
+    {
+        config(['services.booking.admin_emails' => 'leads@example.com']);
+
+        $this->postJson(self::API.'/leads', ['name' => 'Omar', 'phone' => '+971501234567', 'source' => 'popup', 'page' => 'https://sashomecares.com/'])->assertCreated();
+
+        Mail::assertSent(LeadMail::class, fn (LeadMail $m) => $m->hasTo('leads@example.com')
+            && $m->submission->type === 'popup' && str_contains($m->render(), 'Website pop-up'));
+    }
+
+    public function test_no_lead_email_without_admin_addresses(): void
+    {
+        config(['services.booking.admin_emails' => '']);
+        $this->postJson(self::API.'/leads', ['name' => 'Omar', 'phone' => '+971501234567', 'source' => 'popup'])->assertCreated();
+        Mail::assertNothingSent();
     }
 
     public function test_whatsapp_lead_is_saved_and_sent_to_telecrm(): void

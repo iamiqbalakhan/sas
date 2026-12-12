@@ -9,6 +9,7 @@ use App\Models\LabTest;
 use App\Models\Package;
 use App\Models\TestBooking;
 use App\Mail\BookingNotifier;
+use App\Mail\LeadNotifier;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,7 +56,7 @@ class SubmissionController extends Controller
             'status' => 'unread',
         ]);
 
-        dispatch(fn () => app(\App\Services\TeleCrm::class)->sync($submission))->afterResponse();
+        LeadNotifier::dispatchFor($submission);
 
         return ApiResponse::ok(['id' => $submission->id], null, 'Your message has been submitted successfully', 201);
     }
@@ -104,7 +105,7 @@ class SubmissionController extends Controller
             'status' => 'unread',
         ]);
 
-        dispatch(fn () => app(\App\Services\TeleCrm::class)->sync($submission))->afterResponse();
+        LeadNotifier::dispatchFor($submission);
 
         return ApiResponse::ok(['id' => $submission->id], null, 'Thank you! Our care team will contact you shortly.', 201);
     }
